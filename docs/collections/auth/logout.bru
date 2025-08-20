@@ -1,0 +1,29 @@
+meta {
+  name: logout
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{url_base}}/logout
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  : 
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test('remove token', () => {
+      const responseJson = res.getBody();
+      const { error } = responseJson;
+      expect(error).to.equals(false);
+      bru.setEnvVar('token', '');
+  });
+}

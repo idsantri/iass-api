@@ -1,0 +1,29 @@
+meta {
+  name: store
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{url_base}}/users
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "customer_id":3,
+    "warehouse_id":1,
+    "sale_date":"2025-07-25",
+    "status":"pending",
+    "notes":"test lagi"
+  }
+}

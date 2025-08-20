@@ -1,0 +1,19 @@
+meta {
+  name: procedures
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{url_base}}/setup/procedures
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}

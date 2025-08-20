@@ -1,0 +1,26 @@
+meta {
+  name: update role
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{url_base}}/users/2/role
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name":"Super Admin",
+    "value":true
+  }
+}

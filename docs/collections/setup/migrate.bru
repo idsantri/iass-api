@@ -1,0 +1,23 @@
+meta {
+  name: migrate
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{url_base}}/setup/migrate?token=2025-07-09
+  body: none
+  auth: bearer
+}
+
+params:query {
+  token: 2025-07-09
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}

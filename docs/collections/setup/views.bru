@@ -1,0 +1,19 @@
+meta {
+  name: views
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{url_base}}/setup/views
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}

@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('anggota', function (Blueprint $table) {
-            $table->id();
+            $table->bigInteger('id', false, true)->primary();
 
             // personal information
             $table->string('nama', 100);

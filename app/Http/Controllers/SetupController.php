@@ -106,11 +106,11 @@ class SetupController extends Controller
     {
 
         // jalankan procedure
-        try {
-            DB::statement("CALL `drop_all_views`('$this->db');");
-        } catch (\Throwable $th) {
-            return ResponseFail::failSave('Procedure gagal dijalankan');
-        }
+        // try {
+        //     DB::statement("CALL `drop_all_views`('$this->db');");
+        // } catch (\Throwable $th) {
+        //     return ResponseFail::failSave('Procedure gagal dijalankan');
+        // }
 
         $views = [
             'lists_alamat',

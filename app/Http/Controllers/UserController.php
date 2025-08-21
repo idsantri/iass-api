@@ -37,6 +37,7 @@ class UserController extends Controller
             'email' => 'required|email|unique:users,email',
             // 'username' => 'nullable|string|unique:users,username',
             'password' => 'nullable|string|min:6',
+            'komisariat' => 'nullable|string',
         ]);
 
         if (!isset($validated['password']) || empty($validated['password'])) {
@@ -87,7 +88,8 @@ class UserController extends Controller
             'email' => 'sometimes|filled|email|unique:users,email,' . $user->id,
             // 'username' => 'sometimes|filled|string|unique:users,username,' . $user->id,
             'password' => 'nullable|sometimes|string|min:6',
-            'must_change_password' => 'sometimes|boolean'
+            'must_change_password' => 'sometimes|boolean',
+            'komisariat' => 'sometimes|string',
         ]);
 
         if (isset($validated['password'])) {

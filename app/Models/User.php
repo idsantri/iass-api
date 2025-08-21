@@ -15,8 +15,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @property string $name
  * @property string $email
  * @property string $username
- * @property string|null $phone
- * @property int|null $warehouse_id
+ * @property string|null $komisariat
  * @property string $password
  * @property bool $must_change_password
  */
@@ -35,6 +34,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'username',
+        'komisariat',
         'password',
         'must_change_password',
     ];

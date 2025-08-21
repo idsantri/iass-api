@@ -23,6 +23,7 @@ return new class extends Migration {
     {
         Schema::table('users', function (Blueprint $table) {
             $table->dropColumn('must_change_password');
+            $table->dropColumn('komisariat');
         });
     }
 };

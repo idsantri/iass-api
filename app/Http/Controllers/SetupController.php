@@ -112,7 +112,11 @@ class SetupController extends Controller
             return ResponseFail::failSave('Procedure gagal dijalankan');
         }
 
-        $views = [];
+        $views = [
+            'lists_alamat',
+            'lists_kabupaten_kota',
+            'status_max',
+        ];
 
         foreach ($views as $view) {
             try {

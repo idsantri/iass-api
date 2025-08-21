@@ -25,6 +25,13 @@ class UserSeeder extends Seeder
         ]);
         $user->assignRole('Admin');
 
+        $user = User::create([
+            'name' => 'Pengurus Komisariat',
+            'email' => 'pk@mail.com',
+            'username' => 'pk',
+            'password' => '112233',
+        ]);
+        $user->assignRole('Pengurus Komisariat');
 
         User::create([
             'name' => 'Guest',
@@ -33,5 +40,6 @@ class UserSeeder extends Seeder
             'password' => '112233',
             'must_change_password' => true,
         ]);
+        // $user->assignRole('Pengurus Komisariat');
     }
 }

@@ -15,7 +15,7 @@ class AnggotaController extends Controller
      */
     public function index()
     {
-        $anggota = Anggota::maxStatus()->get();
+        $anggota = Anggota::joinStatusMax()->get();
         return ResponseSuccess::successFound(['anggota' => $anggota]);
     }
 
@@ -24,31 +24,9 @@ class AnggotaController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'id' => 'required|string|unique:anggota,id',
-            'nama' => 'required|string|min:5|max:50',
-            'nik' => 'nullable|digits:16|unique:anggota,nik',
-            'tmp_lahir' => 'nullable|string|max:100',
-            'tgl_lahir' => 'nullable|date',
 
-            'jl' => 'nullable|string|max:255',
-            'rt' => 'nullable|integer|min:1|max:99',
-            'rw' => 'nullable|integer|min:1|max:99',
-            'desa' => 'nullable|string|max:100',
-            'kecamatan' => 'nullable|string|max:100',
-            'kabupaten' => 'nullable|string|max:100',
-            'provinsi' => 'nullable|string|max:100',
-            'kode_pos' => 'nullable|string|size:5',
-
-            'no_hp' => 'nullable|string|max:16',
-            'email' => 'nullable|email|max:100|unique:anggota,email',
-
-            'th_berhenti' => 'nullable|digits:4',
-            'wilayah' => 'required|string|max:50',
-            'komisariat' => 'required|string|max:50',
-            'kelompok' => 'required|string|max:50',
-        ]);
         try {
+            $validated = $request->validate(Anggota::rules());
             $anggota = Anggota::create($validated);
             return ResponseSuccess::successCreated(['anggota' => $anggota]);
         } catch (Exception $e) {
@@ -61,7 +39,7 @@ class AnggotaController extends Controller
      */
     public function show(string $id)
     {
-        $anggota = Anggota::maxStatus()->find($id);
+        $anggota = Anggota::with('status')->find($id);
         if (!$anggota) {
             return ResponseFail::failNotFound('Tidak ada anggota ditemukan');
         }
@@ -78,32 +56,8 @@ class AnggotaController extends Controller
             return ResponseFail::failNotFound('Tidak ada anggota ditemukan');
         }
 
-        $validated = $request->validate([
-            'id' => 'required|string|unique:anggota,id,' . $id,
-            'nama' => 'required|string|min:5|max:50',
-            'nik' => 'nullable|digits:16|unique:anggota,nik,' . $id,
-            'tmp_lahir' => 'nullable|string|max:100',
-            'tgl_lahir' => 'nullable|date',
-
-            'jl' => 'nullable|string|max:255',
-            'rt' => 'nullable|integer|min:1|max:99',
-            'rw' => 'nullable|integer|min:1|max:99',
-            'desa' => 'nullable|string|max:100',
-            'kecamatan' => 'nullable|string|max:100',
-            'kabupaten' => 'nullable|string|max:100',
-            'provinsi' => 'nullable|string|max:100',
-            'kode_pos' => 'nullable|string|size:5',
-
-            'no_hp' => 'nullable|string|max:16',
-            'email' => 'nullable|email|max:100|unique:anggota,email,' . $id,
-
-            'th_berhenti' => 'nullable|digits:4',
-            'wilayah' => 'required|string|max:50',
-            'komisariat' => 'required|string|max:50',
-            'kelompok' => 'required|string|max:50',
-        ]);
-
         try {
+            $validated = $request->validate(Anggota::rules($id));
             $anggota->update($validated);
             return ResponseSuccess::successUpdated(['anggota' => $anggota]);
         } catch (Exception $e) {

@@ -36,6 +36,7 @@ return new class extends Migration
             $table->string('email', 100)->nullable();
 
             // IASS
+            $table->boolean('iass')->default(true);
             $table->string('th_berhenti', 4)->nullable();
             $table->string('wilayah', 50)->nullable();
             $table->string('komisariat', 50)->nullable();

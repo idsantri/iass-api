@@ -36,9 +36,38 @@ class Anggota extends Model
         return $this->hasMany(Status::class, 'anggota_id', 'id');
     }
 
-    public static function maxStatus(): Builder
+    public static function joinStatusMax(): Builder
     {
         return self::leftJoin('status_max', 'anggota.id', '=', 'status_max.anggota_id')
             ->select('anggota.*', 'status_max.status as status');
+    }
+
+    public static function rules($id = null)
+    {
+        return [
+            'id' => 'required|integer|unique:anggota,id,' . $id,
+            'nama' => 'required|string|min:5|max:50',
+            'nik' => 'nullable|digits:16|unique:anggota,nik,' . $id,
+            'tmp_lahir' => 'nullable|string|max:100',
+            'tgl_lahir' => 'nullable|date',
+
+            'jl' => 'nullable|string|max:255',
+            'rt' => 'nullable|integer|min:1|max:99',
+            'rw' => 'nullable|integer|min:1|max:99',
+            'desa' => 'nullable|string|max:100',
+            'kecamatan' => 'nullable|string|max:100',
+            'kabupaten' => 'nullable|string|max:100',
+            'provinsi' => 'nullable|string|max:100',
+            'kode_pos' => 'nullable|string|size:5',
+
+            'no_hp' => 'nullable|string|max:16',
+            'email' => 'nullable|email|max:100|unique:anggota,email,' . $id,
+
+            'iass' => 'required|boolean',
+            'th_berhenti' => 'nullable|digits:4',
+            'wilayah' => 'required|string|max:50',
+            'komisariat' => 'required|string|max:50',
+            'kelompok' => 'required|string|max:50',
+        ];
     }
 }

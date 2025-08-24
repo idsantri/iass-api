@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Utils\Alamat;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -30,6 +31,21 @@ class Anggota extends Model
             get: fn($value) => $value ? url($value) : null,
         );
     }
+    protected $appends = ['keanggotaan', 'alamat_lengkap', 'alamat_singkat'];
+    public function getKeanggotaanAttribute()
+    {
+        return $this->attributes['iass'] == true ? 'IASS' : 'Sidogirian';
+    }
+
+    public function getAlamatLengkapAttribute()
+    {
+        return Alamat::lengkap($this->attributes);
+    }
+
+    public function getAlamatSingkatAttribute()
+    {
+        return Alamat::singkat($this->attributes);
+    }
 
     public function status()
     {
@@ -39,7 +55,7 @@ class Anggota extends Model
     public static function joinStatusMax(): Builder
     {
         return self::leftJoin('status_max', 'anggota.id', '=', 'status_max.anggota_id')
-            ->select('anggota.*', 'status_max.status as status');
+            ->select('anggota.*', 'status_max.status as status_max');
     }
 
     public static function rules($id = null)

@@ -39,10 +39,11 @@ class AnggotaController extends Controller
      */
     public function show(string $id)
     {
-        $anggota = Anggota::with('status')->find($id);
+        $anggota = Anggota::joinStatusMax()->find($id);
         if (!$anggota) {
             return ResponseFail::failNotFound('Tidak ada anggota ditemukan');
         }
+        $anggota->load('status');
         return ResponseSuccess::successFound(['anggota' => $anggota]);
     }
 

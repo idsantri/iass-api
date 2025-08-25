@@ -115,7 +115,7 @@ class SetupController extends Controller
         $views = [
             'lists_alamat',
             'lists_kabupaten_kota',
-            'status_max',
+            'statuses_max',
         ];
 
         foreach ($views as $view) {

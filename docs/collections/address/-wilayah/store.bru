@@ -1,0 +1,27 @@
+meta {
+  name: store
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{url_base}}/address/kabupaten
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}
+
+body:json {
+  {
+      "id":"my",
+      "provinsi_id":"la",
+      "kabupaten":"mod"
+  }
+}

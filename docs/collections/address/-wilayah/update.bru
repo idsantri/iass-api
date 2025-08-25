@@ -1,0 +1,26 @@
+meta {
+  name: update
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{url_base}}/address/provinsi/35
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}
+
+body:json {
+  {
+      "id":"35",
+      "provinsi":"Jawa Timur"
+  }
+}

@@ -43,7 +43,7 @@ class MemberController extends Controller
         if (!$member) {
             return ResponseFail::failNotFound('Tidak ada anggota ditemukan');
         }
-        $member->load('status');
+        $member->load('statuses');
         return ResponseSuccess::successFound(['member' => $member]);
     }
 

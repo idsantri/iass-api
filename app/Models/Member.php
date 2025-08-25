@@ -48,9 +48,10 @@ class Member extends Model
         return Alamat::singkat($this->attributes);
     }
 
-    public function status()
+    public function statuses()
     {
-        return $this->hasMany(Status::class, 'member_id', 'id');
+        return $this->hasMany(Status::class, 'member_id', 'id')
+            ->orderBy('id', 'desc');
     }
 
     public static function joinStatusMax(): Builder

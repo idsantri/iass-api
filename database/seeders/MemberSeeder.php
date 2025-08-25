@@ -2,11 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Models\Member;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Seeder;
 
-class AnggotaSeeder extends Seeder
+class MemberSeeder extends Seeder
 {
     private $komisariat = ['Timur', 'Barat', 'Utara', 'Selatan', 'Tengah'];
     private $kelompok = ['A', 'B', 'C', 'D', 'E'];
@@ -19,12 +20,12 @@ class AnggotaSeeder extends Seeder
     {
         $faker = fake('id_ID');
 
-        // Generate 150 anggota records
+        // Generate 150 member records
         for ($i = 0; $i < 150; $i++) {
             // Generate birthdate between 1960 and 2000
             $birthDate = $faker->dateTimeBetween('-65 years', '-23 years');
 
-            DB::table('anggota')->insert([
+            Member::create([
                 'id' => $faker->unique()->numerify(),
                 'nama' => $faker->name,
                 'nik' => $faker->nik, // Indonesian National ID
@@ -49,7 +50,6 @@ class AnggotaSeeder extends Seeder
                 'wilayah' => 'Bangkalan',
                 'komisariat' => $faker->randomElement($this->komisariat),
                 'kelompok' => $faker->randomElement($this->kelompok),
-                // 'status' => $faker->randomElement($this->status),
             ]);
         }
     }

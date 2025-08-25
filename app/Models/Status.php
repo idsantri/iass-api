@@ -7,26 +7,26 @@ use Illuminate\Database\Eloquent\Model;
 
 class Status extends Model
 {
-    protected $table = 'status';
+    protected $table = 'statuses';
     protected $guarded = [];
 
-    public function anggota()
+    public function member()
     {
-        return $this->belongsTo(Anggota::class);
+        return $this->belongsTo(Member::class);
     }
 
-    public static function statusMax($anggota_id = null)
+    public static function statusMax($member_id = null)
     {
-        if ($anggota_id) {
-            return DB::table('status_max')
-                ->where('anggota_id', $anggota_id);
+        if ($member_id) {
+            return DB::table('statuses_max')
+                ->where('member_id', $member_id);
         }
-        return DB::table('status_max');
+        return DB::table('statuses_max');
     }
 
     public function getAktif()
     {
-        return DB::table('status_max')
+        return DB::table('statuses_max')
             ->where('status', 'Aktif');
     }
 }

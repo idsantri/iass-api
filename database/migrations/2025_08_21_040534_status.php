@@ -10,10 +10,9 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::dropIfExists('status');
-        Schema::create('status', function (Blueprint $table) {
+        Schema::create('statuses', function (Blueprint $table) {
             $table->id();
-            $table->bigInteger('anggota_id')->unsigned();
+            $table->bigInteger('member_id')->unsigned();
             $table->string('status', 50);
             $table->string('keterangan', 255)->nullable();
 
@@ -22,7 +21,9 @@ return new class extends Migration {
             $table->timestamp('updated_at')->nullable()->useCurrentOnUpdate();
             $table->string('updated_by', 100)->nullable();
 
-            $table->foreign('anggota_id', 'fk_status_anggota')->references('id')->on('anggota')->onUpdate('cascade')->onDelete('cascade');
+            $table->foreign('member_id', 'fk_statuses_members')
+                ->references('id')->on('members')
+                ->onUpdate('cascade')->onDelete('cascade');
         });
     }
 
@@ -31,6 +32,6 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::dropIfExists('status');
+        Schema::dropIfExists('statuses');
     }
 };

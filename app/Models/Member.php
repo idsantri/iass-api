@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
-class Anggota extends Model
+class Member extends Model
 {
-    protected $table = "anggota";
+    protected $table = "members";
     protected $guarded = [];
     public $incrementing = false;
 
@@ -19,7 +19,7 @@ class Anggota extends Model
 
         static::created(function ($model) {
             Status::create([
-                'anggota_id' => $model->id,
+                'member_id' => $model->id,
                 'status' => 'Aktif'
             ]);
         });
@@ -31,6 +31,7 @@ class Anggota extends Model
             get: fn($value) => $value ? url($value) : null,
         );
     }
+
     protected $appends = ['keanggotaan', 'alamat_lengkap', 'alamat_singkat'];
     public function getKeanggotaanAttribute()
     {
@@ -49,21 +50,21 @@ class Anggota extends Model
 
     public function status()
     {
-        return $this->hasMany(Status::class, 'anggota_id', 'id');
+        return $this->hasMany(Status::class, 'member_id', 'id');
     }
 
     public static function joinStatusMax(): Builder
     {
-        return self::leftJoin('status_max', 'anggota.id', '=', 'status_max.anggota_id')
-            ->select('anggota.*', 'status_max.status as status_max');
+        return self::leftJoin('statuses_max', 'members.id', '=', 'statuses_max.member_id')
+            ->select('members.*', 'statuses_max.status_max');
     }
 
     public static function rules($id = null)
     {
         return [
-            'id' => 'required|integer|unique:anggota,id,' . $id,
+            'id' => 'required|integer|unique:members,id,' . $id,
             'nama' => 'required|string|min:5|max:50',
-            'nik' => 'nullable|digits:16|unique:anggota,nik,' . $id,
+            'nik' => 'nullable|digits:16|unique:members,nik,' . $id,
             'tmp_lahir' => 'nullable|string|max:100',
             'tgl_lahir' => 'nullable|date',
 
@@ -77,7 +78,7 @@ class Anggota extends Model
             'kode_pos' => 'nullable|string|size:5',
 
             'no_hp' => 'nullable|string|max:16',
-            'email' => 'nullable|email|max:100|unique:anggota,email,' . $id,
+            'email' => 'nullable|email|max:100|unique:members,email,' . $id,
 
             'iass' => 'required|boolean',
             'th_berhenti' => 'nullable|digits:4',

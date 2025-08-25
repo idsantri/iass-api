@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('anggota', function (Blueprint $table) {
+        Schema::create('members', function (Blueprint $table) {
             $table->bigInteger('id', false, true)->primary();
 
             // personal information
@@ -48,8 +48,8 @@ return new class extends Migration
             $table->timestamp('updated_at')->nullable()->useCurrentOnUpdate();
             $table->string('updated_by', 100)->nullable();
 
-            $table->unique('nik', 'anggota_nik_unique');
-            $table->index('komisariat', 'anggota_komisariat_index');
+            $table->unique('nik', 'members_nik_unique');
+            $table->index('komisariat', 'members_komisariat_index');
         });
     }
 
@@ -58,6 +58,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('anggota');
+        Schema::dropIfExists('members');
     }
 };

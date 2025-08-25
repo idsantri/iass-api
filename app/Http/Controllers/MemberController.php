@@ -2,21 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Anggota;
+use App\Models\Member;
 use Illuminate\Http\Request;
 use App\Http\Responses\ResponseFail;
 use App\Http\Responses\ResponseSuccess;
 use Exception;
 
-class AnggotaController extends Controller
+class MemberController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $anggota = Anggota::joinStatusMax()->get();
-        return ResponseSuccess::successFound(['anggota' => $anggota]);
+        $members = Member::joinStatusMax()->get();
+        return ResponseSuccess::successFound(['members' => $members]);
     }
 
     /**
@@ -26,9 +26,9 @@ class AnggotaController extends Controller
     {
 
         try {
-            $validated = $request->validate(Anggota::rules());
-            $anggota = Anggota::create($validated);
-            return ResponseSuccess::successCreated(['anggota' => $anggota]);
+            $validated = $request->validate(Member::rules());
+            $member = Member::create($validated);
+            return ResponseSuccess::successCreated(['member' => $member]);
         } catch (Exception $e) {
             return ResponseFail::exception($e);
         }
@@ -39,12 +39,12 @@ class AnggotaController extends Controller
      */
     public function show(string $id)
     {
-        $anggota = Anggota::joinStatusMax()->find($id);
-        if (!$anggota) {
+        $member = Member::joinStatusMax()->find($id);
+        if (!$member) {
             return ResponseFail::failNotFound('Tidak ada anggota ditemukan');
         }
-        $anggota->load('status');
-        return ResponseSuccess::successFound(['anggota' => $anggota]);
+        $member->load('status');
+        return ResponseSuccess::successFound(['member' => $member]);
     }
 
     /**
@@ -52,15 +52,15 @@ class AnggotaController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $anggota = Anggota::find($id);
-        if (!$anggota) {
+        $member = Member::find($id);
+        if (!$member) {
             return ResponseFail::failNotFound('Tidak ada anggota ditemukan');
         }
 
         try {
-            $validated = $request->validate(Anggota::rules($id));
-            $anggota->update($validated);
-            return ResponseSuccess::successUpdated(['anggota' => $anggota]);
+            $validated = $request->validate(Member::rules($id));
+            $member->update($validated);
+            return ResponseSuccess::successUpdated(['member' => $member]);
         } catch (Exception $e) {
             return ResponseFail::exception($e);
         }
@@ -69,7 +69,7 @@ class AnggotaController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Anggota $id)
+    public function destroy(Member $id)
     {
         $id->delete();
         return ResponseSuccess::successDeleted();

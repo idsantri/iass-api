@@ -1,0 +1,26 @@
+meta {
+  name: update
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{url_base}}/lists/706
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}
+
+body:json {
+  {
+      "key":"kelas",
+      "val0":"Membuat surat pernyataan dengan sepengetahuan Walinya/"
+  }
+}

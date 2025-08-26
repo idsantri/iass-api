@@ -1,0 +1,15 @@
+meta {
+  name: lists-komisariat
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{url_base}}/lists/komisariat
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

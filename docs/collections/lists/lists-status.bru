@@ -1,0 +1,15 @@
+meta {
+  name: lists-status
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{url_base}}/lists/status
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

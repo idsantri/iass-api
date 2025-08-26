@@ -7,3 +7,4 @@ require __DIR__ . '/api/user.php';
 require __DIR__ . '/api/members.php';
 require __DIR__ . '/api/address.php';
 require __DIR__ . '/api/lists.php';
+require __DIR__ . '/api/statuses.php';

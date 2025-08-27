@@ -62,4 +62,12 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
         ];
     }
+
+    // cek file config->auth
+    protected string $guard_name = 'api';
+
+    protected function getDefaultGuardName(): string
+    {
+        return $this->guard_name;
+    }
 }

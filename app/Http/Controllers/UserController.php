@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use Exception;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
 use App\Http\Responses\ResponseFail;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Responses\ResponseSuccess;
-use Exception;
 use Illuminate\Support\Facades\Validator;
 
 class UserController extends Controller
@@ -34,8 +35,8 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|min:5|max:25',
-            'email' => 'required|email|unique:users,email',
-            // 'username' => 'nullable|string|unique:users,username',
+            'email' => 'nullable|email|unique:users,email',
+            'username' => 'nullable|string|unique:users,username',
             'password' => 'nullable|string|min:6',
             'komisariat' => 'nullable|string',
         ]);
@@ -43,8 +44,13 @@ class UserController extends Controller
         if (!isset($validated['password']) || empty($validated['password'])) {
             $validated['password'] = uniqid('p_');
         }
+        if (!isset($validated['email']) || empty($validated['email'])) {
+            $validated['email'] = uniqid('e_') . '@mail.mail';
+        }
+        if (!isset($validated['username']) || empty($validated['username'])) {
+            $validated['username'] = uniqid('u_');
+        }
 
-        $validated['username'] = uniqid('u_');
         $validated['must_change_password'] = true;
 
         $user = User::create($validated);
@@ -86,15 +92,15 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'sometimes|filled|string|min:5|max:25',
             'email' => 'sometimes|filled|email|unique:users,email,' . $user->id,
-            // 'username' => 'sometimes|filled|string|unique:users,username,' . $user->id,
+            'username' => 'sometimes|filled|string|unique:users,username,' . $user->id,
             'password' => 'nullable|sometimes|string|min:6',
             'must_change_password' => 'sometimes|boolean',
-            'komisariat' => 'sometimes|string',
+            'komisariat' => 'nullable|string',
         ]);
 
         if (isset($validated['password'])) {
             $validated['password'] = Hash::make($validated['password']);
-            $validated['must_change_password'] = true;
+            $validated['must_change_password'] = 1;
         } else {
             unset($validated['password']);
         }
@@ -145,9 +151,24 @@ class UserController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(User $user)
+    public function destroy(string|int $id)
     {
-        $user->delete();
-        return ResponseSuccess::successDeleted();
+        if (Auth::user()->id == $id) {
+            return ResponseFail::failUnauthorized('Tidak bisa menghapus diri sendiri');
+        }
+        $user = User::find($id);
+        if (!$user) {
+            return ResponseFail::failNotFound();
+        }
+
+        try {
+            $user->delete();
+            return ResponseSuccess::successDeleted();
+        } catch (Exception $e) {
+            if ($e->getCode() == 23000 || $e->getCode() == 1451) {
+                return ResponseFail::failHasForeign();
+            }
+            return ResponseFail::failDelete();
+        }
     }
 }

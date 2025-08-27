@@ -11,5 +11,5 @@ Route::prefix('users')
         Route::get('{user}', [UserController::class, 'show']);
         Route::put('{user}', [UserController::class, 'update']);
         Route::put('{id}/role', [UserController::class, 'updateRole']);
-        Route::delete('{user}', [UserController::class, 'destroy']);
+        Route::delete('{id}', [UserController::class, 'destroy']);
     });

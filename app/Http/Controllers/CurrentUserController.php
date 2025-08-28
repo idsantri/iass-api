@@ -15,7 +15,10 @@ class CurrentUserController extends Controller
      */
     public function index(Request $request)
     {
-        return $request->user();
+        $user = $request->user();
+
+        $controller = new UserController();
+        return $controller->show($user);
     }
 
     public function updatePassword(Request $request)

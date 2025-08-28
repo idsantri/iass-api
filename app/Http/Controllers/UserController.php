@@ -36,19 +36,25 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|min:5|max:25',
             'email' => 'nullable|email|unique:users,email',
-            'username' => 'nullable|string|unique:users,username',
+            'username' => 'nullable|string|min:5|unique:users,username',
             'password' => 'nullable|string|min:6',
             'komisariat' => 'nullable|string',
         ]);
 
+        $notEmail = !isset($validated['email']);
+        $notUsername = !isset($validated['username']);
+        if ($notEmail && $notUsername) {
+            return ResponseFail::failValidation('Email atau username diperlukan');
+        }
+        if ($notEmail) {
+            $validated['email'] = uniqid('e_') . '@' . (isset($validated['komisariat']) ?  strtolower($validated['komisariat']) : 'mail')  . '.mail';
+        }
+        if ($notUsername) {
+            $validated['username'] = uniqid('u_');
+        }
+
         if (!isset($validated['password']) || empty($validated['password'])) {
             $validated['password'] = uniqid('p_');
-        }
-        if (!isset($validated['email']) || empty($validated['email'])) {
-            $validated['email'] = uniqid('e_') . '@mail.mail';
-        }
-        if (!isset($validated['username']) || empty($validated['username'])) {
-            $validated['username'] = uniqid('u_');
         }
 
         $validated['must_change_password'] = true;

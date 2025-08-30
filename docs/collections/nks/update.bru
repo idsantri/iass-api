@@ -1,0 +1,45 @@
+meta {
+  name: update
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{url_base}}/nks/3
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+   {
+          "id": 3,
+          "nama": "Hartana Budiman M.M.",
+          "nik": "1207846204987166",
+          "tmp_lahir": "Sibolga",
+          "tgl_lahir": "1976-11-05",
+          "avatar": null,
+          "jl": "Jln. Adisucipto No. 28",
+          "rt": 5,
+          "rw": 6,
+          "desa": "Bara Tambar",
+          "kecamatan": "Tarakan",
+          "kabupaten": "Madiun",
+          "provinsi": "Jawa Timur",
+          "kode_pos": "81999",
+          "no_hp": "+221930963481",
+          "email": "zahra.siregar@example.net",
+          "iass": 1,
+          "th_berhenti": null,
+          "wilayah": "Bangkalan",
+          "komisariat": "Timur",
+          "kelompok": "AA"
+        }
+}

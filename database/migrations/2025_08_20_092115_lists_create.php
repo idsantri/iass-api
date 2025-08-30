@@ -41,6 +41,13 @@ return new class extends Migration {
                     'val0' => 'Wafat',
                 ],
             ]);
+        DB::table('lists')
+            ->insert([
+                [
+                    'key' => 'komisariat',
+                    'val0' => 'Arosbaya',
+                ],
+            ]);
     }
 
     /**

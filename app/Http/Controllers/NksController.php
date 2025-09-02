@@ -15,7 +15,7 @@ class NksController extends Controller
      */
     public function index()
     {
-        $nks = Nks::orderBy('id', 'desc')->get();
+        $nks = Nks::orderBy('tgl_m', 'desc')->get();
         return ResponseSuccess::successFound(['nks' => $nks]);
     }
 

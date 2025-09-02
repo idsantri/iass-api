@@ -23,7 +23,7 @@ class Nks extends Model
 
     public function getTahunBulanAttribute()
     {
-        return   substr($this->id, 0, 4) . ' ' . DateHijri::namaBulan(substr($this->id, 4, 2));
+        return   substr($this->tgl_h, 0, 4) . ' ' . DateHijri::namaBulan(substr($this->tgl_h, 4, 2));
     }
 
     public static function rules($id = null)

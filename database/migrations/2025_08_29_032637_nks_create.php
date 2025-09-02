@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('nks', function (Blueprint $table) {
             $table->bigInteger('id', false, true)->primary();
             $table->string('tgl_h', 8);
-            $table->date('tgl_m');
+            $table->dateTime('tgl_m');
             $table->string('komisariat', 50);
             $table->string('lokasi')->nullable();
             $table->boolean('locked')->default(false);

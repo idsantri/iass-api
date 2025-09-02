@@ -37,7 +37,7 @@ class MemberSeeder extends Seeder
                 'rw' => $faker->numberBetween(1, 10),
                 'desa' => $faker->streetName,
                 'kecamatan' => $faker->cityName,
-                'kabupaten' => $faker->city,
+                'kabupaten' => 'Kab. Bangkalan',
                 'provinsi' => 'Jawa Timur',
                 'kode_pos' => $faker->postcode,
 
@@ -46,10 +46,13 @@ class MemberSeeder extends Seeder
                 'email' => $faker->unique()->safeEmail,
 
                 // IASS fields
+                'alumni' => $faker->numberBetween(0, 1),
                 'wilayah' => 'Bangkalan',
                 'komisariat' => $faker->randomElement($this->komisariat),
                 'kelompok' => $faker->randomElement($this->kelompok),
             ]);
         }
+
+        Member::where('id', '0')->delete();
     }
 }

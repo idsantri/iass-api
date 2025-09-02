@@ -35,7 +35,7 @@ class Member extends Model
     protected $appends = ['keanggotaan', 'alamat_lengkap', 'alamat_singkat'];
     public function getKeanggotaanAttribute()
     {
-        return $this->attributes['iass'] == true ? 'IASS' : 'Sidogirian';
+        return $this->attributes['alumni'] == true ? 'IASS' : 'Sidogirian';
     }
 
     public function getAlamatLengkapAttribute()
@@ -81,7 +81,7 @@ class Member extends Model
             'no_hp' => 'nullable|string|max:16',
             'email' => 'nullable|email|max:100|unique:members,email,' . $id,
 
-            'iass' => 'required|boolean',
+            'alumni' => 'required|boolean',
             'th_berhenti' => 'nullable|digits:4',
             'wilayah' => 'required|string|max:50',
             'komisariat' => 'required|string|max:50',

@@ -52,7 +52,7 @@ class NksController extends Controller
     {
         $nks = Nks::find($id);
         if (!$nks) {
-            return ResponseFail::failNotFound('Tidak ada anggota ditemukan');
+            return ResponseFail::failNotFound();
         }
 
         try {

@@ -29,12 +29,12 @@ class Nks extends Model
     public static function rules($id = null)
     {
         return [
-            'id' => 'required|digits:6|unique:nks,id,' . $id,
-            'tgl_h' => 'required|digits:8',
-            'tgl_m' => 'required|date',
-            'komisariat' => 'required|string',
-            'lokasi' => 'nullable|string',
-            'locked' => 'nullable|boolean',
+            'id' => (!$id ? 'required' : 'sometimes|filled') . '|digits:6|unique:nks,id' . ($id ? ",$id" : ''),
+            'tgl_h'      => (!$id ? 'required' : 'sometimes|filled') . '|digits:8',
+            'tgl_m'      => (!$id ? 'required' : 'sometimes|filled') . '|date',
+            'komisariat' => (!$id ? 'required' : 'sometimes|filled') . '|string',
+            'lokasi'     => 'nullable|string',
+            'locked'     => 'nullable|boolean',
         ];
     }
 }

@@ -41,6 +41,7 @@ class SetupController extends Controller
 
         $roles = [
             'Admin',
+            'Pengurus Wilayah',
             'Pengurus Komisariat',
         ];
 

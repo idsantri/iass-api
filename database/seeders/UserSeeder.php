@@ -15,6 +15,7 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         Role::firstOrCreate(['name' => 'Admin']);
+        Role::firstOrCreate(['name' => 'Pengurus Wilayah']);
         Role::firstOrCreate(['name' => 'Pengurus Komisariat']);
 
         $user = User::create([
@@ -24,6 +25,14 @@ class UserSeeder extends Seeder
             'password' => '112233',
         ]);
         $user->assignRole('Admin');
+
+        $user = User::create([
+            'name' => 'Pengurus Wilayah',
+            'email' => 'pw@mail.com',
+            'username' => 'pw',
+            'password' => '112233',
+        ]);
+        $user->assignRole('Pengurus Wilayah');
 
         $user = User::create([
             'name' => 'Pengurus Komisariat',

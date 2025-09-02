@@ -1,0 +1,26 @@
+meta {
+  name: hadir
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{url_base}}/nks-absences/hadir
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nks_id":144601,
+    "member_id":6
+  }
+}

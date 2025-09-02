@@ -1,0 +1,15 @@
+meta {
+  name: show report
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{url_base}}/nks-absences/nks/144601/report
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

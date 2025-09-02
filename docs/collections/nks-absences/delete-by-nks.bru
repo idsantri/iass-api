@@ -1,0 +1,19 @@
+meta {
+  name: delete-by-nks
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{url_base}}/nks-absences/nks/144601
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}

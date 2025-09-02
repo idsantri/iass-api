@@ -10,8 +10,7 @@ use Illuminate\Database\Seeder;
 class MemberSeeder extends Seeder
 {
     private $komisariat = ['Timur', 'Barat', 'Utara', 'Selatan', 'Tengah'];
-    private $kelompok = ['A', 'B', 'C', 'D', 'E'];
-    // private $status = ['Aktif', 'Wafat', 'Non Aktif'];
+    private $kelompok = ['Mornangkah', 'Mor Sabe', 'Mor Kepek', 'Glagga I', 'Glagga II', 'Karang Duwek'];
 
     /**
      * Run the database seeds.

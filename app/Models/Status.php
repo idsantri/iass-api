@@ -24,9 +24,9 @@ class Status extends Model
         return DB::table('statuses_max');
     }
 
-    public function getAktif()
+    public static function getAktif()
     {
         return DB::table('statuses_max')
-            ->where('status', 'Aktif');
+            ->where('status_max', 'Aktif');
     }
 }

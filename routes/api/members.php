@@ -7,8 +7,8 @@ Route::prefix('members')
     ->middleware(['auth:sanctum', 'force.password.change'])
     ->group(function () {
         Route::get('', [MemberController::class, 'index']);
-        Route::post('', [MemberController::class, 'store']);
+        Route::post('', [MemberController::class, 'store'])->middleware(['role:Pengurus Komisariat']);
         Route::get('{id}', [MemberController::class, 'show']);
-        Route::put('{id}', [MemberController::class, 'update']);
-        Route::delete('{id}', [MemberController::class, 'destroy']);
+        Route::put('{id}', [MemberController::class, 'update'])->middleware(['role:Pengurus Komisariat']);
+        Route::delete('{id}', [MemberController::class, 'destroy'])->middleware(['role:Pengurus Komisariat']);
     });

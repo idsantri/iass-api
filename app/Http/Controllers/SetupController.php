@@ -117,6 +117,8 @@ class SetupController extends Controller
             'lists_alamat',
             'lists_kabupaten_kota',
             'statuses_max',
+            'nks_absences_sum_by_komisariat',
+            'nks_absences_sum_by_members',
         ];
 
         foreach ($views as $view) {
@@ -158,7 +160,9 @@ class SetupController extends Controller
     {
         // var_dump(getenv('DB_DATABASE'));
         // exit;
-        $functions = [];
+        $functions = [
+            'get_th_ajaran_h'
+        ];
 
         foreach ($functions as $function) {
             try {

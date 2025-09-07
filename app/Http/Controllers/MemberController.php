@@ -15,7 +15,12 @@ class MemberController extends Controller
      */
     public function index()
     {
-        $members = Member::joinStatusMax()->get();
+        $members = Member::joinStatusMax()
+            ->orderBy('komisariat', 'asc')
+            ->orderBy('kelompok', 'asc')
+            ->orderBy('status_max', 'asc')
+            ->orderBy('id', 'desc')
+            ->get();
         return ResponseSuccess::successFound(['members' => $members]);
     }
 

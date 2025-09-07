@@ -64,7 +64,7 @@ class Member extends Model
     {
         return [
             'id' => 'required|integer|unique:members,id,' . $id,
-            'nama' => 'required|string|min:5|max:50',
+            'nama' => 'required|string|min:4|max:50',
             'nik' => 'nullable|digits:16|unique:members,nik,' . $id,
             'tmp_lahir' => 'nullable|string|max:100',
             'tgl_lahir' => 'nullable|date',

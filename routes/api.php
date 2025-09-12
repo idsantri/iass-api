@@ -10,4 +10,5 @@ require __DIR__ . '/api/lists.php';
 require __DIR__ . '/api/statuses.php';
 require __DIR__ . '/api/nks.php';
 require __DIR__ . '/api/nks-absences.php';
+require __DIR__ . '/api/nks-notes.php';
 require __DIR__ . '/api/reports-absences-nks.php';

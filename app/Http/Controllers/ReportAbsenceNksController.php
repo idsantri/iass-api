@@ -18,7 +18,7 @@ class ReportAbsenceNksController extends Controller
         $params = $request->query();
         $params = array_filter($params);
         if (!isset($params['th_ajaran_h'])) {
-            return ResponseFail::failUnprocessableEntity('Parameter th_ajaran_h is required');
+            return ResponseFail::failUnprocessableEntity('Parameter th_ajaran_h diperlukan');
         }
 
         $data = DB::table('nks_absences_sum_by_members')

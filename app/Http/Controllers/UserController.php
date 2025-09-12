@@ -47,10 +47,14 @@ class UserController extends Controller
             return ResponseFail::failValidation('Email atau username diperlukan');
         }
         if ($notEmail) {
-            $validated['email'] = uniqid('e_') . '@' . (isset($validated['komisariat']) ?  strtolower($validated['komisariat']) : 'mail')  . '.mail';
+            $validated['email'] = uniqid('e_') . '@' . (isset($validated['komisariat']) ? $validated['komisariat'] : 'mail') . '.mail';
+            $validated['email'] = strtolower($validated['email']);
+            $validated['email'] = str_replace(' ', '-', $validated['email']);
         }
         if ($notUsername) {
-            $validated['username'] = uniqid('u_');
+            $validated['username'] = uniqid((isset($validated['komisariat']) ? $validated['komisariat'] . '_' : 'u_'));
+            $validated['username'] = strtolower($validated['username']);
+            $validated['username'] = str_replace(' ', '-', $validated['username']);
         }
 
         if (!isset($validated['password']) || empty($validated['password'])) {
@@ -123,7 +127,7 @@ class UserController extends Controller
             'value' => ['required', 'boolean'],
         ];
 
-        $validator = Validator::make($request->all(), $rules,);
+        $validator = Validator::make($request->all(), $rules, );
         if ($validator->fails()) {
             $errors = $validator->errors()->first();
             return ResponseFail::failValidation($errors);

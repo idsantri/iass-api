@@ -7,7 +7,7 @@ Route::prefix('nks-absences')
     ->middleware(['auth:sanctum'])
     ->group(function () {
         // Route::get('', [NksAbsenceController::class, 'index']);
-        Route::post('create', [NksAbsenceController::class, 'create'])->middleware(['role:Admin']);
+        Route::post('create', [NksAbsenceController::class, 'create'])->middleware(['role:Pengurus Wilayah']);
         Route::post('hadir', [NksAbsenceController::class, 'hadir']);
         // Route::post('', [NksAbsenceController::class, 'store']);
         // Route::get('{id}', [NksAbsenceController::class, 'show']);
@@ -16,5 +16,5 @@ Route::prefix('nks-absences')
 
         Route::put('{id}', [NksAbsenceController::class, 'update']);
         Route::delete('{id}', [NksAbsenceController::class, 'destroy']);
-        Route::delete('nks/{nks_id}', [NksAbsenceController::class, 'destroyByNks'])->middleware(['role:Admin']);
+        Route::delete('nks/{nks_id}', [NksAbsenceController::class, 'destroyByNks'])->middleware(['role:Pengurus Wilayah']);
     });

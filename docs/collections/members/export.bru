@@ -1,0 +1,27 @@
+meta {
+  name: export
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{url_base}}/members/export?status_max=wafat
+  body: none
+  auth: bearer
+}
+
+params:query {
+  status_max: wafat
+}
+
+headers {
+  Accept: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+}

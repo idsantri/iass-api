@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use Exception;
 use App\Models\Member;
 use Illuminate\Http\Request;
+use App\Exports\MemberExport;
 use App\Http\Responses\ResponseFail;
+use Illuminate\Support\Facades\Auth;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Responses\ResponseSuccess;
-use Exception;
 
 class MemberController extends Controller
 {
@@ -78,5 +81,23 @@ class MemberController extends Controller
     {
         $id->delete();
         return ResponseSuccess::successDeleted();
+    }
+
+    public function export(Request $request)
+    {
+        $filters = $request->query();
+        $user = Auth::user();
+        if ($user?->komisariat) {
+            $filters['komisariat'] = $user->komisariat;
+        }
+        try {
+            $xlsx = new MemberExport($filters);
+            return Excel::download(
+                $xlsx,
+                'daftar-anggota.xlsx'
+            );
+        } catch (Exception $e) {
+            return ResponseFail::exception($e);
+        }
     }
 }

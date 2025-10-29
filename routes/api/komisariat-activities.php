@@ -3,7 +3,7 @@
 use App\Http\Controllers\KomisariatActivityController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('komisariat-activities')
+Route::prefix('komisariat/activities')
     ->middleware(['auth:sanctum', 'force.password.change'])
     ->group(function () {
         Route::get('', [KomisariatActivityController::class, 'index']);

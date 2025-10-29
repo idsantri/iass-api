@@ -3,9 +3,10 @@
 use App\Http\Controllers\KomisariatAbsenceController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('komisariat-absences')
+Route::prefix('komisariat/absences')
     ->middleware(['auth:sanctum'])
     ->group(function () {
+        Route::get('', [KomisariatAbsenceController::class, 'index']);
         Route::post('create', [KomisariatAbsenceController::class, 'create'])->middleware(['role:Pengurus Komisariat']);
         Route::post('hadir', [KomisariatAbsenceController::class, 'hadir']);
         Route::get('activities/{activity_id}', [KomisariatAbsenceController::class, 'showActivityAbsence']);

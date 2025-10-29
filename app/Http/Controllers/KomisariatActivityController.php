@@ -78,12 +78,19 @@ class KomisariatActivityController extends Controller
             return ResponseFail::failNotFound();
         }
 
+        // komisariat asal
         if (!$this->belongsToUser($activity, $request->user())) {
-            return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
+            return ResponseFail::failUnauthorized("Komisariat tidak sesuai #1");
         }
 
         try {
             $validated = $request->validate(KomisariatActivity::rules($id));
+
+            // komisariat tujuan
+            if (strtolower($validated['komisariat']) !== strtolower($request->user()->komisariat)) {
+                return ResponseFail::failUnauthorized("Komisariat tidak sesuai #2");
+            }
+
             $activity->update($validated);
             return ResponseSuccess::successUpdated(['activity' => $activity]);
         } catch (Exception $e) {

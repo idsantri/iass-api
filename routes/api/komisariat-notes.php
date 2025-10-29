@@ -3,7 +3,7 @@
 use App\Http\Controllers\KomisariatNoteController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('komisariat-notes')
+Route::prefix('komisariat/notes')
     ->middleware(['auth:sanctum', 'force.password.change'])
     ->group(function () {
         Route::get('', [KomisariatNoteController::class, 'index']);

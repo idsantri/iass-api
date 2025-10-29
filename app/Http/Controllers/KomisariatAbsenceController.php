@@ -76,7 +76,6 @@ class KomisariatAbsenceController extends Controller
     {
         $validated = $request->validate([
             'activity_id' => 'required|exists:komisariat_activities,id',
-            'komisariat' => 'required|string',
         ]);
 
         $activity = KomisariatActivity::find($validated['activity_id']);
@@ -86,8 +85,8 @@ class KomisariatAbsenceController extends Controller
 
         try {
             $actives = Status::getAktif()
-                ->join('members', 'members.id', '=', 'statuses.member_id')
-                ->where('members.komisariat', $validated['komisariat'])
+                ->join('members', 'members.id', '=', 'member_id')
+                ->where('members.komisariat', $activity->komisariat)
                 ->select('member_id')->get();
             $data = $actives->map(function ($item) use ($validated) {
                 $item->activity_id = $validated['activity_id'];

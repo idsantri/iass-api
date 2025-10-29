@@ -1,0 +1,26 @@
+meta {
+  name: hadir
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{url_base}}/komisariat/absences/hadir
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "activity_id":1,
+    "member_id":6
+  }
+}

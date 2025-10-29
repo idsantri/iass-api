@@ -1,0 +1,15 @@
+meta {
+  name: show report
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{url_base}}/komisariat/absences/activities/3/report
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

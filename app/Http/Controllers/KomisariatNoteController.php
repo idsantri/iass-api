@@ -39,8 +39,15 @@ class KomisariatNoteController extends Controller
             return ResponseFail::failUnprocessableEntity('Parameter kegiatan diperlukan');
         }
 
-        $notes = KomisariatNote::where($params)->orderBy('created_at', 'desc')->get();
         $activity = KomisariatActivity::where('id', $params['activity_id'])->first();
+        if (!$activity) {
+            return ResponseFail::failNotFound('Kegiatan tidak ditemukan');
+        }
+        if (!$this->belongsToUser($activity, $request->user())) {
+            return ResponseFail::failUnauthorized('Komisariat tidak sesuai');
+        }
+
+        $notes = KomisariatNote::query()->where($params)->orderBy('created_at', 'desc')->get();
 
         return ResponseSuccess::successFound([
             'activity' => $activity,
@@ -72,11 +79,16 @@ class KomisariatNoteController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string|int $id)
+    public function show(string|int $id, Request $request)
     {
         try {
             $note = $this->findNote($id);
             $activity = KomisariatActivity::find($note->activity_id);
+
+            if (!$this->belongsToUser($activity, $request->user())) {
+                return ResponseFail::failUnauthorized('Komisariat tidak sesuai');
+            }
+
             return ResponseSuccess::successFound(['note' => $note, 'activity' => $activity]);
         } catch (Exception $e) {
             return ResponseFail::exception($e);

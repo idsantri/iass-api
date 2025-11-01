@@ -87,14 +87,15 @@ class KomisariatActivityController extends Controller
             $validated = $request->validate(KomisariatActivity::rules($id));
 
             // komisariat tujuan
-            if (strtolower($validated['komisariat']) !== strtolower($request->user()->komisariat)) {
+            if (isset($validated['komisariat']) && strtolower($validated['komisariat']) !== strtolower($request->user()->komisariat)) {
                 return ResponseFail::failUnauthorized("Komisariat tidak sesuai #2");
             }
 
             $activity->update($validated);
             return ResponseSuccess::successUpdated(['activity' => $activity]);
         } catch (Exception $e) {
-            return ResponseFail::exception($e);
+            return $e;
+            // return ResponseFail::exception($e);
         }
     }
 

@@ -10,7 +10,7 @@ Route::prefix('komisariat/absences')
         Route::post('create', [KomisariatAbsenceController::class, 'create'])->middleware(['role:Pengurus Komisariat']);
         Route::post('hadir', [KomisariatAbsenceController::class, 'hadir']);
         Route::get('activities/{activity_id}', [KomisariatAbsenceController::class, 'showActivityAbsence']);
-        Route::get('activities/{activity_id}/report', [KomisariatAbsenceController::class, 'showActivityReport']);
+        Route::get('activities/{activity_id}/summaries', [KomisariatAbsenceController::class, 'showActivityReport']);
 
         Route::put('{id}', [KomisariatAbsenceController::class, 'update']);
         Route::delete('{id}', [KomisariatAbsenceController::class, 'destroy']);

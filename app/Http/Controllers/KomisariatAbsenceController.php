@@ -83,6 +83,10 @@ class KomisariatAbsenceController extends Controller
             return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
         }
 
+        if ($activity->locked) {
+            return ResponseFail::failUnauthorized("Kegiatan sudah terkunci");
+        }
+
         try {
             $actives = Status::getAktif()
                 ->join('members', 'members.id', '=', 'member_id')
@@ -95,7 +99,7 @@ class KomisariatAbsenceController extends Controller
 
             KomisariatAbsence::query()->insertOrIgnore($data->toArray());
             $report = KomisariatAbsence::reportByActivityId($validated['activity_id']);
-            return ResponseSuccess::successCreated(['report' => $report], 'Absensi berhasil dibuat');
+            return ResponseSuccess::successCreated(['absence_summaries' => $report], 'Absensi berhasil dibuat');
         } catch (Exception $e) {
             return ResponseFail::exception($e);
         }
@@ -123,9 +127,9 @@ class KomisariatAbsenceController extends Controller
         }
 
         $absences = KomisariatAbsence::AbsenceByActivityId($activity_id);
-        if ($user->komisariat) {
-            $absences->where('komisariat', $user->komisariat);
-        }
+        // if ($user->komisariat) {
+        //     $absences->where('komisariat', $user->komisariat);
+        // }
         $absences = $absences->get();
         return ResponseSuccess::successFound([
             'activity' => $activity,
@@ -146,7 +150,7 @@ class KomisariatAbsenceController extends Controller
 
         try {
             $report = KomisariatAbsence::reportByActivityId($activity_id);
-            return ResponseSuccess::successFound(['report' => $report]);
+            return ResponseSuccess::successFound(['absence_summaries' => $report]);
         } catch (Exception $e) {
             return ResponseFail::exception($e);
         }
@@ -188,6 +192,9 @@ class KomisariatAbsenceController extends Controller
         $activity = KomisariatActivity::find($activity_id);
         if (!$activity) {
             return ResponseFail::failNotFound('Kegiatan tidak ditemukan');
+        }
+        if ($activity->locked) {
+            return ResponseFail::failUnauthorized("Kegiatan sudah terkunci");
         }
 
         if (!$this->belongsToUser($activity, $request->user())) {

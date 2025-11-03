@@ -4,14 +4,28 @@ namespace App\Http\Controllers;
 
 use Exception;
 use Illuminate\Http\Request;
-use App\Models\KomisariatActivity;
+use App\Models\Activity;
 use App\Http\Responses\ResponseFail;
 use App\Http\Responses\ResponseSuccess;
 
 class KomisariatActivityController extends Controller
 {
+    private $lingkup = 'Komisariat';
+    public function __construct(Request $request)
+    {
+        $request['lingkup'] = $this->lingkup;
+    }
 
-    private function belongsToUser(KomisariatActivity $activity, $user): bool
+    private function findActivity(string|int $id)
+    {
+        $note = Activity::komisariat()->find($id);
+        if (!$note) {
+            throw new Exception("Tidak ada kegiatan $this->lingkup ditemukan");
+        }
+        return $note;
+    }
+
+    private function belongsToUser(Activity $activity, $user): bool
     {
         return strtolower($activity->komisariat) === strtolower($user->komisariat);
     }
@@ -21,13 +35,11 @@ class KomisariatActivityController extends Controller
      */
     public function index(Request $request)
     {
-
-        // $user = $request->user();
         $param = $request->query();
-
-        $activities = KomisariatActivity::query()
-            // ->where('komisariat', $user->komisariat)
+        $user = $request->user();
+        $activities = Activity::komisariat()
             ->where($param)
+            ->where('komisariat', $user->komisariat)
             ->orderBy('tgl_m', 'desc')->get();
         return ResponseSuccess::successFound(['activities' => $activities]);
     }
@@ -38,13 +50,13 @@ class KomisariatActivityController extends Controller
     public function store(Request $request)
     {
         try {
-            $validated = $request->validate(KomisariatActivity::rules());
+            $validated = $request->validate(Activity::rules());
 
             if (strtolower($validated['komisariat']) !== strtolower($request->user()->komisariat)) {
                 return ResponseFail::failUnauthorized('Komisariat tidak sesuai');
             }
 
-            $activity = KomisariatActivity::create($validated);
+            $activity = Activity::create($validated);
             return ResponseSuccess::successCreated(['activity' => $activity]);
         } catch (Exception $e) {
             return ResponseFail::exception($e);
@@ -56,16 +68,17 @@ class KomisariatActivityController extends Controller
      */
     public function show(string|int $id, Request $request)
     {
-        $activity = KomisariatActivity::find($id);
-        if (!$activity) {
-            return ResponseFail::failNotFound();
-        }
+        try {
+            $activity = $this->findActivity($id);
 
-        if (!$this->belongsToUser($activity, $request->user())) {
-            return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
-        }
+            if (!$this->belongsToUser($activity, $request->user())) {
+                return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
+            }
 
-        return ResponseSuccess::successFound(['activity' => $activity]);
+            return ResponseSuccess::successFound(['activity' => $activity]);
+        } catch (Exception $e) {
+            return ResponseFail::exception($e);
+        }
     }
 
     /**
@@ -73,18 +86,15 @@ class KomisariatActivityController extends Controller
      */
     public function update(Request $request, string|int $id)
     {
-        $activity = KomisariatActivity::find($id);
-        if (!$activity) {
-            return ResponseFail::failNotFound();
-        }
-
-        // komisariat asal
-        if (!$this->belongsToUser($activity, $request->user())) {
-            return ResponseFail::failUnauthorized("Komisariat tidak sesuai #1");
-        }
-
         try {
-            $validated = $request->validate(KomisariatActivity::rules($id));
+            $activity = $this->findActivity($id);
+
+            // komisariat asal
+            if (!$this->belongsToUser($activity, $request->user())) {
+                return ResponseFail::failUnauthorized("Komisariat tidak sesuai #1");
+            }
+
+            $validated = $request->validate(Activity::rules($id));
 
             // komisariat tujuan
             if (isset($validated['komisariat']) && strtolower($validated['komisariat']) !== strtolower($request->user()->komisariat)) {
@@ -94,8 +104,7 @@ class KomisariatActivityController extends Controller
             $activity->update($validated);
             return ResponseSuccess::successUpdated(['activity' => $activity]);
         } catch (Exception $e) {
-            return $e;
-            // return ResponseFail::exception($e);
+            return ResponseFail::exception($e);
         }
     }
 
@@ -104,16 +113,14 @@ class KomisariatActivityController extends Controller
      */
     public function destroy(string|int $id, Request $request)
     {
-        $activity = KomisariatActivity::find($id);
-        if (!$activity) {
-            return ResponseFail::failNotFound();
-        }
-
-        if (!$this->belongsToUser($activity, $request->user())) {
-            return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
-        }
 
         try {
+            $activity = $this->findActivity($id);
+
+            if (!$this->belongsToUser($activity, $request->user())) {
+                return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
+            }
+
             $activity->delete();
             return ResponseSuccess::successDeleted();
         } catch (Exception $e) {

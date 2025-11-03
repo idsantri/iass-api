@@ -1,0 +1,19 @@
+meta {
+  name: delete
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{url_base}}/wilayah/absences/1
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}

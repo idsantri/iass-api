@@ -8,13 +8,13 @@ use App\Models\Status;
 use Illuminate\Http\Request;
 use App\Http\Responses\ResponseFail;
 use App\Http\Responses\ResponseSuccess;
-use App\Models\KomisariatAbsence;
-use App\Models\KomisariatActivity;
+use App\Models\ActivityAbsence;
+use App\Models\Activity;
 
 class KomisariatAbsenceController extends Controller
 {
 
-    private function belongsToUser(KomisariatActivity $activity, $user): bool
+    private function belongsToUser(Activity $activity, $user): bool
     {
         return strtolower($activity->komisariat) === strtolower($user->komisariat);
     }
@@ -45,7 +45,7 @@ class KomisariatAbsenceController extends Controller
             'activity_id' => 'required',
             'member_id' => 'required',
         ]);
-        $activity = KomisariatActivity::find($validated['activity_id']);
+        $activity = Activity::find($validated['activity_id']);
         $member = Member::find($validated['member_id']);
 
         if (!$activity || !$member) {
@@ -57,7 +57,7 @@ class KomisariatAbsenceController extends Controller
         }
 
         try {
-            $absence = KomisariatAbsence::updateOrCreate($validated, ['hadir' => true]);
+            $absence = ActivityAbsence::updateOrCreate($validated, ['hadir' => true]);
             $absence->member_nama = $member->nama;
             $absence->activity_komisariat = $activity->komisariat;
             return ResponseSuccess::successCreated(
@@ -78,7 +78,7 @@ class KomisariatAbsenceController extends Controller
             'activity_id' => 'required|exists:komisariat_activities,id',
         ]);
 
-        $activity = KomisariatActivity::find($validated['activity_id']);
+        $activity = Activity::find($validated['activity_id']);
         if (!$this->belongsToUser($activity, $request->user())) {
             return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
         }
@@ -97,8 +97,8 @@ class KomisariatAbsenceController extends Controller
                 return (array) $item;
             });
 
-            KomisariatAbsence::query()->insertOrIgnore($data->toArray());
-            $report = KomisariatAbsence::reportByActivityId($validated['activity_id']);
+            ActivityAbsence::query()->insertOrIgnore($data->toArray());
+            $report = ActivityAbsence::reportByActivityId($validated['activity_id']);
             return ResponseSuccess::successCreated(['absence_summaries' => $report], 'Absensi berhasil dibuat');
         } catch (Exception $e) {
             return ResponseFail::exception($e);
@@ -117,7 +117,7 @@ class KomisariatAbsenceController extends Controller
     {
         $user = $request->user();
 
-        $activity = KomisariatActivity::find($activity_id);
+        $activity = Activity::find($activity_id);
         if (!$activity) {
             return ResponseFail::failNotFound('Kegiatan tidak ditemukan');
         }
@@ -126,7 +126,7 @@ class KomisariatAbsenceController extends Controller
             return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
         }
 
-        $absences = KomisariatAbsence::AbsenceByActivityId($activity_id);
+        $absences = ActivityAbsence::AbsenceByActivityId($activity_id);
         // if ($user->komisariat) {
         //     $absences->where('komisariat', $user->komisariat);
         // }
@@ -139,7 +139,7 @@ class KomisariatAbsenceController extends Controller
 
     public function showActivityReport(string|int $activity_id, Request $request)
     {
-        $activity = KomisariatActivity::find($activity_id);
+        $activity = Activity::find($activity_id);
         if (!$activity) {
             return ResponseFail::failNotFound('Kegiatan tidak ditemukan');
         }
@@ -149,7 +149,7 @@ class KomisariatAbsenceController extends Controller
         }
 
         try {
-            $report = KomisariatAbsence::reportByActivityId($activity_id);
+            $report = ActivityAbsence::reportByActivityId($activity_id);
             return ResponseSuccess::successFound(['absence_summaries' => $report]);
         } catch (Exception $e) {
             return ResponseFail::exception($e);
@@ -165,9 +165,9 @@ class KomisariatAbsenceController extends Controller
             $validated = $request->validate([
                 'hadir' => 'required|boolean'
             ]);
-            $absence = KomisariatAbsence::findOrFail($id);
+            $absence = ActivityAbsence::findOrFail($id);
 
-            $activity = KomisariatActivity::find($absence->activity_id);
+            $activity = Activity::find($absence->activity_id);
             if (!$this->belongsToUser($activity, $request->user())) {
                 return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
             }
@@ -189,7 +189,7 @@ class KomisariatAbsenceController extends Controller
 
     public function destroyByActivity(string|int $activity_id, Request $request)
     {
-        $activity = KomisariatActivity::find($activity_id);
+        $activity = Activity::find($activity_id);
         if (!$activity) {
             return ResponseFail::failNotFound('Kegiatan tidak ditemukan');
         }
@@ -202,7 +202,7 @@ class KomisariatAbsenceController extends Controller
         }
 
         try {
-            $absences = KomisariatAbsence::where('activity_id', $activity_id);
+            $absences = ActivityAbsence::where('activity_id', $activity_id);
             $absences->delete();
             return ResponseSuccess::successDeleted('Data absen untuk kegiatan ini berhasil dihapus');
         } catch (Exception $e) {

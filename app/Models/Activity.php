@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Models;
+
+use App\Utils\DateHijri;
+use App\Utils\TahunAjaran;
+use Illuminate\Database\Eloquent\Model;
+
+class Activity extends Model
+{
+    protected $table = 'activities';
+    protected $guarded = [];
+    protected $primaryKey = 'id';
+    protected $keyType = 'int';
+    public $incrementing = true;
+
+    protected $appends = ['th_ajaran_h', 'tahun_bulan'];
+
+    public function getThAjaranHAttribute()
+    {
+        return $this->tgl_h ? TahunAjaran::getHijri($this->tgl_h) : '';
+    }
+
+    public function getTahunBulanAttribute()
+    {
+        return substr($this->tgl_h, 0, 4) . ' ' . DateHijri::namaBulan(substr($this->tgl_h, 4, 2));
+    }
+
+    public function scopeKomisariat($query)
+    {
+        return $query->where('lingkup', 'Komisariat');
+    }
+
+    public function scopeWilayah($query)
+    {
+        return $query->where('lingkup', 'Wilayah');
+    }
+
+    public static function rules($id = null)
+    {
+        return [
+            'tgl_h' => (!$id ? 'required' : 'sometimes|filled') . '|digits:8',
+            'tgl_m' => (!$id ? 'required' : 'sometimes|filled') . '|date',
+            'lingkup' => (!$id ? 'required' : 'sometimes|filled') . '|string',
+            'nama' => (!$id ? 'required' : 'sometimes|filled') . '|string',
+            'komisariat' => (!$id ? 'required' : 'sometimes|filled') . '|string',
+            'lokasi' => 'nullable|string',
+            'locked' => 'nullable|boolean',
+        ];
+    }
+
+}

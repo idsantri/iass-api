@@ -1,0 +1,15 @@
+meta {
+  name: absense by activity
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{url_base}}/wilayah/absences/activities/3
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

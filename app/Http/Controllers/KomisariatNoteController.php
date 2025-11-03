@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\KomisariatNote;
 use Exception;
 use Illuminate\Http\Request;
 use App\Http\Responses\ResponseFail;
 use App\Http\Responses\ResponseSuccess;
-use App\Models\KomisariatActivity;
+use App\Models\Activity;
+use App\Models\ActivityNote;
 
 class KomisariatNoteController extends Controller
 {
-    private function belongsToUser(KomisariatActivity $activity, $user): bool
+    private function belongsToUser(Activity $activity, $user): bool
     {
         return strtolower($activity->komisariat) === strtolower($user->komisariat);
     }
@@ -19,7 +19,7 @@ class KomisariatNoteController extends Controller
 
     private function findNote(string|int $id)
     {
-        $note = KomisariatNote::find($id);
+        $note = ActivityNote::find($id);
         if (!$note) {
             throw new Exception('Tidak ada catatan ditemukan');
         }
@@ -39,7 +39,7 @@ class KomisariatNoteController extends Controller
             return ResponseFail::failUnprocessableEntity('Parameter kegiatan diperlukan');
         }
 
-        $activity = KomisariatActivity::where('id', $params['activity_id'])->first();
+        $activity = Activity::where('id', $params['activity_id'])->first();
         if (!$activity) {
             return ResponseFail::failNotFound('Kegiatan tidak ditemukan');
         }
@@ -47,7 +47,7 @@ class KomisariatNoteController extends Controller
             return ResponseFail::failUnauthorized('Komisariat tidak sesuai');
         }
 
-        $notes = KomisariatNote::query()->where($params)->orderBy('created_at', 'desc')->get();
+        $notes = ActivityNote::query()->where($params)->orderBy('created_at', 'desc')->get();
 
         return ResponseSuccess::successFound([
             'activity' => $activity,
@@ -62,14 +62,14 @@ class KomisariatNoteController extends Controller
     public function store(Request $request)
     {
         try {
-            $validated = $request->validate(KomisariatNote::rules());
+            $validated = $request->validate(ActivityNote::rules());
 
-            $activity = KomisariatActivity::find($validated['activity_id']);
+            $activity = Activity::find($validated['activity_id']);
             if (!$this->belongsToUser($activity, $request->user())) {
                 return ResponseFail::failUnauthorized('Komisariat tidak sesuai');
             }
 
-            $note = KomisariatNote::create($validated);
+            $note = ActivityNote::create($validated);
             return ResponseSuccess::successCreated(['note' => $note]);
         } catch (Exception $e) {
             return ResponseFail::exception($e);
@@ -83,7 +83,7 @@ class KomisariatNoteController extends Controller
     {
         try {
             $note = $this->findNote($id);
-            $activity = KomisariatActivity::find($note->activity_id);
+            $activity = Activity::find($note->activity_id);
 
             if (!$this->belongsToUser($activity, $request->user())) {
                 return ResponseFail::failUnauthorized('Komisariat tidak sesuai');
@@ -102,9 +102,9 @@ class KomisariatNoteController extends Controller
     {
         try {
             $note = $this->findNote($id);
-            $validated = $request->validate(KomisariatNote::rules());
+            $validated = $request->validate(ActivityNote::rules());
 
-            $activity = KomisariatActivity::find($note->activity_id);
+            $activity = Activity::find($note->activity_id);
             if (!$this->belongsToUser($activity, $request->user())) {
                 return ResponseFail::failUnauthorized('Komisariat tidak sesuai');
             }
@@ -124,7 +124,7 @@ class KomisariatNoteController extends Controller
         try {
             $note = $this->findNote($id);
 
-            $activity = KomisariatActivity::find($note->activity_id);
+            $activity = Activity::find($note->activity_id);
             if (!$this->belongsToUser($activity, $request->user())) {
                 return ResponseFail::failUnauthorized('Komisariat tidak sesuai');
             }

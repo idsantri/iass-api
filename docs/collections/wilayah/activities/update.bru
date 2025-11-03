@@ -1,0 +1,28 @@
+meta {
+  name: update
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{url_base}}/wilayah/activities/5
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "tgl_m":"2025-12-12",
+    "tgl_h":"44441122",
+    "komisariat": "Utara",
+    "locked":1
+  }
+}

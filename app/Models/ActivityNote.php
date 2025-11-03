@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class ActivityNote extends Model
+{
+    protected $table = 'activity_notes';
+    protected $guarded = [];
+    protected $primaryKey = 'id';
+    protected $keyType = 'int';
+    public $incrementing = true;
+
+    public static function rules()
+    {
+        return [
+            'activity_id' => 'required|exists:activities,id',
+            'title' => 'required|string',
+            'content' => 'required|string',
+        ];
+    }
+}

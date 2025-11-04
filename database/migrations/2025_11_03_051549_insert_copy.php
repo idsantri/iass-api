@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Nks;
 use App\Models\Activity;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -13,7 +12,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        $nks = Nks::all();
+        $nks = DB::table('nks')->get();
         foreach ($nks as $n) {
             $activity = Activity::create([
                 'tgl_h' => $n->tgl_h,

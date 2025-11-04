@@ -10,8 +10,8 @@ Route::prefix('wilayah/absences')
         Route::get('', [ActivityAbsenceController::class, 'index'])->name('index');
         Route::post('create', [ActivityAbsenceController::class, 'create'])->middleware(['role:Pengurus Wilayah'])->name('create');
         Route::post('hadir', [ActivityAbsenceController::class, 'hadir'])->name('hadir');
-        Route::get('activities/{activity_id}', [ActivityAbsenceController::class, 'showActivityAbsence'])->name('activities.show');
-        Route::get('activities/{activity_id}/summaries', [ActivityAbsenceController::class, 'showActivityReport'])->name('activities.summaries');
+        Route::get('activities/{activity_id}', [ActivityAbsenceController::class, 'absenceByActivity'])->name('activities.show');
+        Route::get('activities/{activity_id}/summaries', [ActivityAbsenceController::class, 'absenceSummaryByActivity'])->name('activities.summaries');
 
         Route::put('{absence}', [ActivityAbsenceController::class, 'update'])->name('update');
         Route::delete('{absence}', [ActivityAbsenceController::class, 'destroy'])->name('destroy');
@@ -25,8 +25,8 @@ Route::prefix('komisariat/absences')
         Route::get('', [ActivityAbsenceController::class, 'index'])->name('index');
         Route::post('create', [ActivityAbsenceController::class, 'create'])->middleware(['role:Pengurus Komisariat'])->name('create');
         Route::post('hadir', [ActivityAbsenceController::class, 'hadir'])->name('hadir');
-        Route::get('activities/{activity_id}', [ActivityAbsenceController::class, 'showActivityAbsence'])->name('activities.show');
-        Route::get('activities/{activity_id}/summaries', [ActivityAbsenceController::class, 'showActivityReport'])->name('activities.summaries');
+        Route::get('activities/{activity_id}', [ActivityAbsenceController::class, 'absenceByActivity'])->name('activities.show');
+        Route::get('activities/{activity_id}/summaries', [ActivityAbsenceController::class, 'absenceSummaryByActivity'])->name('activities.summaries');
 
         Route::put('{absence}', [ActivityAbsenceController::class, 'update'])->name('update');
         Route::delete('{absence}', [ActivityAbsenceController::class, 'destroy'])->name('destroy');

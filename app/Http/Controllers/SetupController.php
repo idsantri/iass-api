@@ -117,8 +117,8 @@ class SetupController extends Controller
             'lists_alamat',
             'lists_kabupaten_kota',
             'statuses_max',
-            'nks_absences_sum_by_komisariat',
-            'nks_absences_sum_by_members',
+            'activity_absences_nks_by_komisariat',
+            'activity_absences_nks_by_members',
         ];
 
         foreach ($views as $view) {

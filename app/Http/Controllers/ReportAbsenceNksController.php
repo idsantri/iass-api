@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Responses\ResponseFail;
-use Illuminate\Support\Facades\Auth;
 use App\Http\Responses\ResponseSuccess;
 
 class ReportAbsenceNksController extends Controller
@@ -21,9 +20,9 @@ class ReportAbsenceNksController extends Controller
             return ResponseFail::failUnprocessableEntity('Parameter th_ajaran_h diperlukan');
         }
 
-        $data = DB::table('nks_absences_sum_by_members')
+        $data = DB::table('activity_absences_nks_by_members')
             ->where('th_ajaran_h', $params['th_ajaran_h']);
-        $user = Auth::user();
+        $user = $request->user();
         if ($user->komisariat) {
             $data->where('member_komisariat', $user->komisariat);
         }
@@ -47,7 +46,7 @@ class ReportAbsenceNksController extends Controller
         }
 
 
-        $data = DB::table('nks_absences_sum_by_komisariat')
+        $data = DB::table('activity_absences_nks_by_komisariat')
             ->where('th_ajaran_h', $params['th_ajaran_h']);
         $data = $data->orderBy('komisariat');
         $data = $data->get();

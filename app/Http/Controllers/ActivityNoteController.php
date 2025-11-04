@@ -100,6 +100,10 @@ class ActivityNoteController extends Controller
                 return ResponseFail::failNotFound('Kegiatan tidak ditemukan');
             }
 
+            if ($activity->locked) {
+                return ResponseFail::failUnauthorized("Kegiatan sudah terkunci");
+            }
+
             $this->validateActivityAccess($activity, $request->user());
 
             $note = ActivityNote::create($validated);
@@ -149,6 +153,10 @@ class ActivityNoteController extends Controller
                 return ResponseFail::failNotFound('Kegiatan tidak ditemukan');
             }
 
+            if ($activity->locked) {
+                return ResponseFail::failUnauthorized("Kegiatan sudah terkunci");
+            }
+
             $this->validateActivityAccess($activity, $request->user());
 
             $note->update($validated);
@@ -171,6 +179,10 @@ class ActivityNoteController extends Controller
 
             if (!$activity) {
                 return ResponseFail::failNotFound('Kegiatan tidak ditemukan');
+            }
+
+            if ($activity->locked) {
+                return ResponseFail::failUnauthorized("Kegiatan sudah terkunci");
             }
 
             $this->validateActivityAccess($activity, $request->user());

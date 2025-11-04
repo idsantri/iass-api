@@ -74,6 +74,10 @@ class ActivityAbsenceController extends Controller
             return ResponseFail::failNotFound();
         }
 
+        if ($activity->locked) {
+            return ResponseFail::failUnauthorized("Kegiatan sudah terkunci");
+        }
+
         try {
             $this->validateActivityAccess($activity, $request->user());
         } catch (Exception $e) {
@@ -109,14 +113,14 @@ class ActivityAbsenceController extends Controller
             return ResponseFail::failNotFound('Kegiatan tidak ditemukan');
         }
 
+        if ($activity->locked) {
+            return ResponseFail::failUnauthorized("Kegiatan sudah terkunci");
+        }
+
         try {
             $this->validateActivityAccess($activity, $request->user());
         } catch (Exception $e) {
             return ResponseFail::failUnauthorized($e->getMessage());
-        }
-
-        if ($activity->locked) {
-            return ResponseFail::failUnauthorized("Kegiatan sudah terkunci");
         }
 
         try {
@@ -157,9 +161,9 @@ class ActivityAbsenceController extends Controller
     }
 
     /**
-     * Show all absences for a specific activity
+     * Show all absences for a specific activity, pengganti index
      */
-    public function showActivityAbsence(string|int $activity_id, Request $request)
+    public function absenceByActivity(string|int $activity_id, Request $request)
     {
         $activity = Activity::find($activity_id);
 
@@ -184,7 +188,7 @@ class ActivityAbsenceController extends Controller
     /**
      * Show absence summary/report for a specific activity
      */
-    public function showActivityReport(string|int $activity_id, Request $request)
+    public function absenceSummaryByActivity(string|int $activity_id, Request $request)
     {
         $activity = Activity::find($activity_id);
 
@@ -221,6 +225,10 @@ class ActivityAbsenceController extends Controller
 
             if (!$activity) {
                 return ResponseFail::failNotFound('Kegiatan tidak ditemukan');
+            }
+
+            if ($activity->locked) {
+                return ResponseFail::failUnauthorized("Kegiatan sudah terkunci");
             }
 
             $this->validateActivityAccess($activity, $request->user());

@@ -9,6 +9,9 @@ use App\Http\Responses\ResponseSuccess;
 use App\Models\Activity;
 use App\Models\ActivityNote;
 
+/**
+ * @deprecated use ActivityNoteController
+ */
 class KomisariatNoteController extends Controller
 {
     private function belongsToUser(Activity $activity, $user): bool

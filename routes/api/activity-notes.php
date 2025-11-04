@@ -1,25 +1,26 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\WilayahNoteController;
-use App\Http\Controllers\KomisariatNoteController;
+use App\Http\Controllers\ActivityNoteController;
 
 Route::prefix('wilayah/notes')
+    ->name('wilayah.notes.') // 👈 Route name untuk identifikasi
     ->middleware(['auth:sanctum', 'force.password.change'])
     ->group(function () {
-        Route::get('', [WilayahNoteController::class, 'index']);
-        Route::post('', [WilayahNoteController::class, 'store'])->middleware(['role:Pengurus Wilayah']);
-        Route::get('{id}', [WilayahNoteController::class, 'show']);
-        Route::put('{id}', [WilayahNoteController::class, 'update'])->middleware(['role:Pengurus Wilayah']);
-        Route::delete('{id}', [WilayahNoteController::class, 'destroy'])->middleware(['role:Pengurus Wilayah']);
+        Route::get('', [ActivityNoteController::class, 'index'])->name('index');
+        Route::post('', [ActivityNoteController::class, 'store'])->middleware(['role:Pengurus Wilayah'])->name('store');
+        Route::get('{note}', [ActivityNoteController::class, 'show'])->name('show');
+        Route::put('{note}', [ActivityNoteController::class, 'update'])->middleware(['role:Pengurus Wilayah'])->name('update');
+        Route::delete('{note}', [ActivityNoteController::class, 'destroy'])->middleware(['role:Pengurus Wilayah'])->name('destroy');
     });
 
 Route::prefix('komisariat/notes')
+    ->name('komisariat.notes.') // 👈 Route name untuk identifikasi
     ->middleware(['auth:sanctum', 'force.password.change'])
     ->group(function () {
-        Route::get('', [KomisariatNoteController::class, 'index']);
-        Route::post('', [KomisariatNoteController::class, 'store'])->middleware(['role:Pengurus Komisariat']);
-        Route::get('{id}', [KomisariatNoteController::class, 'show']);
-        Route::put('{id}', [KomisariatNoteController::class, 'update'])->middleware(['role:Pengurus Komisariat']);
-        Route::delete('{id}', [KomisariatNoteController::class, 'destroy'])->middleware(['role:Pengurus Komisariat']);
+        Route::get('', [ActivityNoteController::class, 'index'])->name('index');
+        Route::post('', [ActivityNoteController::class, 'store'])->middleware(['role:Pengurus Komisariat'])->name('store');
+        Route::get('{note}', [ActivityNoteController::class, 'show'])->name('show');
+        Route::put('{note}', [ActivityNoteController::class, 'update'])->middleware(['role:Pengurus Komisariat'])->name('update');
+        Route::delete('{note}', [ActivityNoteController::class, 'destroy'])->middleware(['role:Pengurus Komisariat'])->name('destroy');
     });

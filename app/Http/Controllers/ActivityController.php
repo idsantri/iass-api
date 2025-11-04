@@ -1,0 +1,153 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Exception;
+use Illuminate\Http\Request;
+use App\Models\Activity;
+use App\Http\Responses\ResponseFail;
+use App\Http\Responses\ResponseSuccess;
+
+class ActivityController extends Controller
+{
+    private string $lingkup;
+
+    public function __construct(Request $request)
+    {
+        // Deteksi lingkup dari route
+        // $this->lingkup = str_contains(strtolower($request->route()->getPrefix()), 'wilayah')
+        //     ? 'Wilayah'
+        //     : 'Komisariat';
+
+        $routeName = $request->route()->getName() ?? '';
+        $this->lingkup = str_starts_with($routeName, 'wilayah.')
+            ? 'Wilayah'
+            : 'Komisariat';
+        $request->merge(['lingkup' => $this->lingkup]);
+    }
+
+    private function getQuery()
+    {
+        return $this->lingkup === 'Wilayah'
+            ? Activity::wilayah()
+            : Activity::komisariat();
+    }
+
+    private function shouldCheckKomisariat(): bool
+    {
+        return $this->lingkup === 'Komisariat';
+    }
+
+    private function findActivity(string|int $id)
+    {
+        $activity = $this->getQuery()->find($id);
+
+        if (!$activity) {
+            throw new Exception("Tidak ada kegiatan {$this->lingkup} ditemukan");
+        }
+
+        return $activity;
+    }
+
+    private function belongsToUser(Activity $activity, $user): bool
+    {
+        return strtolower($activity->komisariat) === strtolower($user->komisariat);
+    }
+
+    private function validateKomisariat(array $validated, $user, string $context = ''): void
+    {
+        if (!$this->shouldCheckKomisariat()) {
+            return;
+        }
+
+        $komisariat = $validated['komisariat'] ?? null;
+
+        if ($komisariat && strtolower($komisariat) !== strtolower($user->komisariat)) {
+            throw new Exception("Komisariat tidak sesuai" . ($context ? " $context" : ''));
+        }
+    }
+
+    public function index(Request $request)
+    {
+        $query = $this->getQuery()->where($request->query());
+
+        // Komisariat hanya bisa lihat milik sendiri
+        if ($this->shouldCheckKomisariat()) {
+            $query->where('komisariat', $request->user()->komisariat);
+        }
+
+        $activities = $query->orderBy('tgl_m', 'desc')->get();
+
+        return ResponseSuccess::successFound(['activities' => $activities]);
+    }
+
+    public function store(Request $request)
+    {
+        try {
+            $validated = $request->validate(Activity::rules());
+
+            $this->validateKomisariat($validated, $request->user());
+
+            $activity = Activity::create($validated);
+
+            return ResponseSuccess::successCreated(['activity' => $activity]);
+        } catch (Exception $e) {
+            return ResponseFail::exception($e);
+        }
+    }
+
+    public function show(string|int $id, Request $request)
+    {
+        try {
+            $activity = $this->findActivity($id);
+
+            if ($this->shouldCheckKomisariat() && !$this->belongsToUser($activity, $request->user())) {
+                return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
+            }
+
+            return ResponseSuccess::successFound(['activity' => $activity]);
+        } catch (Exception $e) {
+            return ResponseFail::exception($e);
+        }
+    }
+
+    public function update(Request $request, string|int $id)
+    {
+        try {
+            $activity = $this->findActivity($id);
+
+            // Check komisariat asal
+            if ($this->shouldCheckKomisariat() && !$this->belongsToUser($activity, $request->user())) {
+                return ResponseFail::failUnauthorized("Komisariat tidak sesuai #1");
+            }
+
+            $validated = $request->validate(Activity::rules($id));
+
+            // Check komisariat tujuan
+            $this->validateKomisariat($validated, $request->user(), '#2');
+
+            $activity->update($validated);
+
+            return ResponseSuccess::successUpdated(['activity' => $activity]);
+        } catch (Exception $e) {
+            return ResponseFail::exception($e);
+        }
+    }
+
+    public function destroy(string|int $id, Request $request)
+    {
+        try {
+            $activity = $this->findActivity($id);
+
+            if ($this->shouldCheckKomisariat() && !$this->belongsToUser($activity, $request->user())) {
+                return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
+            }
+
+            $activity->delete();
+
+            return ResponseSuccess::successDeleted();
+        } catch (Exception $e) {
+            return ResponseFail::exception($e);
+        }
+    }
+}

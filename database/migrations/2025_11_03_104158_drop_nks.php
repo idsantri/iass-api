@@ -1,0 +1,26 @@
+<?php
+
+use App\Utils\DropTableWithBackup;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
+
+return new class extends Migration {
+    /**
+     * Run the migrations.
+     */
+    private $table = 'nks';
+    private $time = '2025_11_03';
+
+    use DropTableWithBackup;
+
+    public function up(): void
+    {
+        $this->executeDropTable($this->table, $this->time);
+    }
+
+    public function down(): void
+    {
+        $this->executeRestoreTable($this->table, $this->time);
+    }
+};

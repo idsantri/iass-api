@@ -11,6 +11,9 @@ use App\Http\Responses\ResponseSuccess;
 use App\Models\ActivityAbsence;
 use App\Models\Activity;
 
+/**
+ * @deprecated use ActivityAbsenceController
+ */
 class KomisariatAbsenceController extends Controller
 {
 

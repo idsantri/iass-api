@@ -7,6 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
+/**
+ * Summary of Activity
+ * @property int $id
+ * @property string $nama
+ * @property string $komisariat
+ * @property string $kelompok
+ */
+
 class Member extends Model
 {
     protected $table = "members";

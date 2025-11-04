@@ -27,3 +27,5 @@ Thumbs.db
 /storage/fonts/*_*.ttf
 /storage/fonts/*.json
 /storage/fonts/*.ufm
+
+/database/sql/backup/*

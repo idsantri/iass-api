@@ -1,33 +1,34 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\WilayahAbsenceController;
-use App\Http\Controllers\KomisariatAbsenceController;
+use App\Http\Controllers\ActivityAbsenceController;
 
 Route::prefix('wilayah/absences')
+    ->name('wilayah.absences.') // 👈 Route name untuk identifikasi
     ->middleware(['auth:sanctum'])
     ->group(function () {
-        Route::get('', [WilayahAbsenceController::class, 'index']);
-        Route::post('create', [WilayahAbsenceController::class, 'create'])->middleware(['role:Pengurus Wilayah']);
-        Route::post('hadir', [WilayahAbsenceController::class, 'hadir']);
-        Route::get('activities/{activity_id}', [WilayahAbsenceController::class, 'showActivityAbsence']);
-        Route::get('activities/{activity_id}/summaries', [WilayahAbsenceController::class, 'showActivityReport']);
+        Route::get('', [ActivityAbsenceController::class, 'index'])->name('index');
+        Route::post('create', [ActivityAbsenceController::class, 'create'])->middleware(['role:Pengurus Wilayah'])->name('create');
+        Route::post('hadir', [ActivityAbsenceController::class, 'hadir'])->name('hadir');
+        Route::get('activities/{activity_id}', [ActivityAbsenceController::class, 'showActivityAbsence'])->name('activities.show');
+        Route::get('activities/{activity_id}/summaries', [ActivityAbsenceController::class, 'showActivityReport'])->name('activities.summaries');
 
-        Route::put('{id}', [WilayahAbsenceController::class, 'update']);
-        Route::delete('{id}', [WilayahAbsenceController::class, 'destroy']);
-        Route::delete('activities/{activity_id}', [WilayahAbsenceController::class, 'destroyByActivity'])->middleware(['role:Pengurus Wilayah']);
+        Route::put('{absence}', [ActivityAbsenceController::class, 'update'])->name('update');
+        Route::delete('{absence}', [ActivityAbsenceController::class, 'destroy'])->name('destroy');
+        Route::delete('activities/{activity_id}', [ActivityAbsenceController::class, 'destroyByActivity'])->middleware(['role:Pengurus Wilayah'])->name('activities.destroy');
     });
 
 Route::prefix('komisariat/absences')
+    ->name('komisariat.absences.') // 👈 Route name untuk identifikasi
     ->middleware(['auth:sanctum'])
     ->group(function () {
-        Route::get('', [KomisariatAbsenceController::class, 'index']);
-        Route::post('create', [KomisariatAbsenceController::class, 'create'])->middleware(['role:Pengurus Komisariat']);
-        Route::post('hadir', [KomisariatAbsenceController::class, 'hadir']);
-        Route::get('activities/{activity_id}', [KomisariatAbsenceController::class, 'showActivityAbsence']);
-        Route::get('activities/{activity_id}/summaries', [KomisariatAbsenceController::class, 'showActivityReport']);
+        Route::get('', [ActivityAbsenceController::class, 'index'])->name('index');
+        Route::post('create', [ActivityAbsenceController::class, 'create'])->middleware(['role:Pengurus Komisariat'])->name('create');
+        Route::post('hadir', [ActivityAbsenceController::class, 'hadir'])->name('hadir');
+        Route::get('activities/{activity_id}', [ActivityAbsenceController::class, 'showActivityAbsence'])->name('activities.show');
+        Route::get('activities/{activity_id}/summaries', [ActivityAbsenceController::class, 'showActivityReport'])->name('activities.summaries');
 
-        Route::put('{id}', [KomisariatAbsenceController::class, 'update']);
-        Route::delete('{id}', [KomisariatAbsenceController::class, 'destroy']);
-        Route::delete('activities/{activity_id}', [KomisariatAbsenceController::class, 'destroyByActivity'])->middleware(['role:Pengurus Komisariat']);
+        Route::put('{absence}', [ActivityAbsenceController::class, 'update'])->name('update');
+        Route::delete('{absence}', [ActivityAbsenceController::class, 'destroy'])->name('destroy');
+        Route::delete('activities/{activity_id}', [ActivityAbsenceController::class, 'destroyByActivity'])->middleware(['role:Pengurus Komisariat'])->name('activities.destroy');
     });

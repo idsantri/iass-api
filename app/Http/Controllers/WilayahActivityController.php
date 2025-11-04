@@ -8,6 +8,9 @@ use App\Models\Activity;
 use App\Http\Responses\ResponseFail;
 use App\Http\Responses\ResponseSuccess;
 
+/**
+ * @deprecated use ActivityController
+ */
 class WilayahActivityController extends Controller
 {
     private $lingkup = 'Wilayah';

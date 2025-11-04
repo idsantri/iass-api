@@ -6,6 +6,18 @@ use App\Utils\DateHijri;
 use App\Utils\TahunAjaran;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Summary of Activity
+ * @property int $id
+ * @property string $tgl_h
+ * @property \Illuminate\Support\Carbon $tgl_m
+ * @property string $lingkup
+ * @property string $nama
+ * @property string $komisariat
+ * @property string $lokasi
+ * @property boolean $locked
+ */
+
 class Activity extends Model
 {
     protected $table = 'activities';

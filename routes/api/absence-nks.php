@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('absence-nks')
     ->middleware(['auth:sanctum'])
     ->group(function () {
-        Route::get('by-member', [ReportAbsenceNksController::class, 'byMember']);
-        Route::get('by-komisariat', [ReportAbsenceNksController::class, 'byKomisariat']);
+        Route::get('by-member', [ReportAbsenceNksController::class, 'byMember'])
+            ->middleware(['role:Pengurus Komisariat|Pengurus Wilayah']);
+        Route::get('by-komisariat', [ReportAbsenceNksController::class, 'byKomisariat'])
+            ->middleware(['role:Pengurus Komisariat|Pengurus Wilayah']);
     });

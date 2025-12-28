@@ -8,7 +8,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Auth\Notifications\ResetPassword;
 
-class AppServiceProvider extends ServiceProvider
+class LogServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.

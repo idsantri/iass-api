@@ -29,3 +29,4 @@ Thumbs.db
 /storage/fonts/*.ufm
 
 /database/sql/backup/*
+/public/images

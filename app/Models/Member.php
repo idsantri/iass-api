@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string $nama
  * @property string $komisariat
  * @property string $kelompok
+ * @property string $avatar
  */
 
 class Member extends Model

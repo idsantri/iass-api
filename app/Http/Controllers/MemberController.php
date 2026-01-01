@@ -10,9 +10,20 @@ use App\Http\Responses\ResponseFail;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Responses\ResponseSuccess;
+use Dedoc\Scramble\Attributes\Response;
+use Illuminate\Support\Facades\Storage;
 
 class MemberController extends Controller
 {
+    protected function findMember(string $id): Member|null
+    {
+        $member = Member::find($id);
+        if (!$member) {
+            throw new Exception('Anggota dengan ID ' . $id . ' tidak ditemukan', 404);
+        }
+        return $member;
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -41,6 +52,41 @@ class MemberController extends Controller
             return ResponseFail::exception($e);
         }
     }
+
+    #[Response(
+        status: 200,
+        description: 'Successful Response',
+        type: 'array{error: false, message: string, type: "success", data : array{member: Member}}',
+    )]
+    public function uploadImage(int|string $id, Request $request)
+    {
+
+        try {
+            $request->validate(['avatar' => 'required|image|file|max:1024']);
+            $member = $this->findMember($id);
+            $storage = Storage::disk('images');
+
+            // remove old image
+            if ($member->avatar) {
+                $storage->delete($member->avatar);
+            }
+
+            $file = $request->file('avatar');
+            $fileName = uuid_create() . '.' . $file->getClientOriginalExtension();
+            $path = "/images/members/$fileName";
+
+            $storage->put(strtolower($path), file_get_contents($file));
+            $member->update(['avatar' => $path]);
+
+            return ResponseSuccess::successUpdated(
+                ['member' => $member],
+                'Gambar berhasil diupload'
+            );
+        } catch (Exception $e) {
+            return ResponseFail::exception($e);
+        }
+    }
+
 
     /**
      * Display the specified resource.
@@ -77,9 +123,19 @@ class MemberController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Member $id)
+    #[Response(
+        status: 404,
+        description: 'Not Found Response',
+        type: 'array{error: true, message: "Tidak ada anggota ditemukan", type: "error"}',
+    )]
+    public function destroy(string|int $id)
     {
-        $id->delete();
+        try {
+            $member = $this->findMember($id);
+            $member->delete();
+        } catch (Exception $e) {
+            return ResponseFail::exception($e);
+        }
         return ResponseSuccess::successDeleted();
     }
 

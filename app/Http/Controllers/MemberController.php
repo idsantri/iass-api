@@ -73,9 +73,9 @@ class MemberController extends Controller
 
             $file = $request->file('avatar');
             $fileName = uuid_create() . '.' . $file->getClientOriginalExtension();
-            $path = "/images/members/$fileName";
+            $path = strtolower("/images/members/$fileName");
 
-            $storage->put(strtolower($path), file_get_contents($file));
+            $storage->put($path, file_get_contents($file));
             $member->update(['avatar' => $path]);
 
             return ResponseSuccess::successUpdated(

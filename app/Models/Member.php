@@ -13,7 +13,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string $nama
  * @property string $komisariat
  * @property string $kelompok
- * @property string $avatar
+ * @property string|null $avatar
+ * @property string|null $avatar_url
  */
 
 class Member extends Model
@@ -34,17 +35,23 @@ class Member extends Model
         });
     }
 
-    protected function avatar(): Attribute
-    {
-        return Attribute::make(
-            get: fn($value) => $value ? url($value) : null,
-        );
-    }
+    // protected function avatar(): Attribute
+    // {
+    //     return Attribute::make(
+    //         get: fn($value) => $value ? url($value) : null,
+    //     );
+    // }
 
-    protected $appends = ['keanggotaan', 'alamat_lengkap', 'alamat_singkat'];
+    protected $appends = ['keanggotaan', 'alamat_lengkap', 'alamat_singkat', 'avatar_url'];
     public function getKeanggotaanAttribute()
     {
         return $this->attributes['alumni'] == true ? 'IASS' : 'Sidogirian';
+    }
+
+    public function getAvatarUrlAttribute(): ?string
+    {
+        $avatar = $this->attributes['avatar'] ?? null;
+        return $avatar ? url($avatar) : null;
     }
 
     public function getAlamatLengkapAttribute()
@@ -63,9 +70,14 @@ class Member extends Model
             ->orderBy('id', 'desc');
     }
 
+    public function bansus()
+    {
+        return $this->hasOne(Bansus::class, 'member_id', 'id');
+    }
+
     public static function joinStatusMax(): Builder
     {
-        return self::leftJoin('statuses_max', 'members.id', '=', 'statuses_max.member_id')
+        return self::query()->leftJoin('statuses_max', 'members.id', '=', 'statuses_max.member_id')
             ->select('members.*', 'statuses_max.status_max');
     }
 

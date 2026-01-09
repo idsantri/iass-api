@@ -38,6 +38,17 @@ class MemberController extends Controller
         return ResponseSuccess::successFound(['members' => $members]);
     }
 
+    public function search(Request $request)
+    {
+        $query = strtolower($request->query('s'));
+        $members = Member::query()
+            ->whereRaw("LOWER(`nama`) LIKE '%$query%'")
+            ->orWhereRaw("`id` LIKE '%$query%'")
+            ->select('id', 'nama', 'kelompok', 'komisariat', 'alumni')
+            ->get();
+        return ResponseSuccess::successFound(['members' => $members]);
+    }
+
     /**
      * Store a newly created resource in storage.
      */

@@ -8,7 +8,7 @@ function absenceRoutes($role)
     Route::get('', [ActivityAbsenceController::class, 'index'])->name('index');
     Route::post('create', [ActivityAbsenceController::class, 'create'])->name('create')
         ->middleware(["role:$role"]);
-    Route::post('hadir', [ActivityAbsenceController::class, 'hadir'])->name('hadir');
+    Route::post('hadir', [ActivityAbsenceController::class, 'setHadir'])->name('hadir');
     Route::get('activities/{activity_id}', [ActivityAbsenceController::class, 'absenceByActivity'])->name('activities.show');
     Route::get('activities/{activity_id}/summaries', [ActivityAbsenceController::class, 'absenceSummaryByActivity'])->name('activities.summaries');
 

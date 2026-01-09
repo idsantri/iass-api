@@ -9,10 +9,15 @@ use Illuminate\Database\Eloquent\Builder;
 class ActivityAbsence extends Model
 {
     protected $table = 'activity_absences';
-    protected $guarded = [];
+    protected $guarded = ['id', 'hadir'];
     protected $primaryKey = 'id';
     protected $keyType = 'int';
     public $incrementing = true;
+
+    protected $casts = [
+        'hadir' => 'boolean',
+        'hadir_at' => 'datetime'
+    ];
 
     public static function reportByActivityId($activity_id)
     {

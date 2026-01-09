@@ -5,11 +5,12 @@ namespace App\Http\Controllers;
 use Exception;
 use App\Models\Member;
 use App\Models\Status;
+use App\Models\Activity;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use App\Models\ActivityAbsence;
 use App\Http\Responses\ResponseFail;
 use App\Http\Responses\ResponseSuccess;
-use App\Models\ActivityAbsence;
-use App\Models\Activity;
 
 class ActivityAbsenceController extends Controller
 {
@@ -60,7 +61,7 @@ class ActivityAbsenceController extends Controller
     /**
      * Update or Create - QR Code Attendance
      */
-    public function hadir(Request $request)
+    public function setHadir(Request $request)
     {
         $validated = $request->validate([
             'activity_id' => 'required',
@@ -85,7 +86,16 @@ class ActivityAbsenceController extends Controller
         }
 
         try {
-            $absence = ActivityAbsence::updateOrCreate($validated, ['hadir' => true]);
+
+            $absence = ActivityAbsence::where($validated)->first();
+            $isHadir = $absence ? $absence->hadir : false;
+
+            if ($isHadir) {
+                return ResponseSuccess::success("Salam $member->nama. Data Anda sudah tercatat ($activity->nama — $activity->komisariat)");
+            }
+
+            ActivityAbsence::updateOrCreate($validated, ['hadir_at' => Carbon::now('UTC')]);
+            $absence->refresh();
             $absence->member_nama = $member->nama;
             $absence->activity_komisariat = $activity->komisariat;
 
@@ -220,6 +230,10 @@ class ActivityAbsenceController extends Controller
                 'hadir' => 'required|boolean'
             ]);
 
+            $data = [
+                'hadir_at' => $validated['hadir'] ? Carbon::now('UTC') : null
+            ];
+
             $absence = ActivityAbsence::findOrFail($id);
             $activity = Activity::find($absence->activity_id);
 
@@ -233,7 +247,8 @@ class ActivityAbsenceController extends Controller
 
             $this->validateActivityAccess($activity, $request->user());
 
-            $absence->update($validated);
+            $absence->update($data);
+            $absence->refresh();
 
             return ResponseSuccess::successUpdated(['absence' => $absence]);
         } catch (Exception $e) {

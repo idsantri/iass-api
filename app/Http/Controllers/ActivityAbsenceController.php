@@ -279,6 +279,12 @@ class ActivityAbsenceController extends Controller
             return ResponseFail::failUnauthorized("Kegiatan sudah terkunci");
         }
 
+        // kegiatan wilayah
+        $user = $request->user();
+        if(strtolower($activity->lingkup) =='wilayah' && !$user->hasRole('Admin')){
+            return ResponseFail::failUnauthorized("Hanya Admin yang dapat menghapus data absen pada kegiatan lingkup Wilayah");
+        }
+
         try {
             $this->validateActivityAccess($activity, $request->user());
         } catch (Exception $e) {

@@ -1,0 +1,23 @@
+meta {
+  name: post avatar
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{url_base}}/members/871/avatar
+  body: multipartForm
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:multipart-form {
+  avatar: @file(/home/idsantri/Pictures/Screenshots/Screenshot from 2025-11-24 20-12-15.png)
+}

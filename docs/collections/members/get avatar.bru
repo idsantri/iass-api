@@ -1,0 +1,19 @@
+meta {
+  name: get avatar
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{url_base}}/members/871/avatar
+  body: multipartForm
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}

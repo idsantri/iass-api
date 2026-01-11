@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use Exception;
 use App\Models\Member;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Exports\MemberExport;
+use Illuminate\Support\Facades\Log;
 use App\Http\Responses\ResponseFail;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
@@ -71,33 +73,100 @@ class MemberController extends Controller
     )]
     public function uploadImage(int|string $id, Request $request)
     {
-
         try {
-            $request->validate(['avatar' => 'required|image|file|max:1024']);
+            // 1. Tambah validasi mime type untuk keamanan ekstra
+            $request->validate([
+                'avatar' => 'required|image|mimes:jpeg,png,jpg,gif,webp|file|max:1024'
+            ]);
+
             $member = $this->findMember($id);
             $storage = Storage::disk('images');
 
-            // remove old image
-            if ($member->avatar) {
-                $storage->delete($member->avatar);
-            }
-
+            // 2. Gunakan hash nama file untuk keamanan
             $file = $request->file('avatar');
-            $fileName = uuid_create() . '.' . $file->getClientOriginalExtension();
-            $path = strtolower("/images/members/$fileName");
+            $fileName = hash('sha256', $file->getContent() . time()) . '.' . $file->getClientOriginalExtension();
 
-            $storage->put($path, file_get_contents($file));
+            // 3. Normalize path dengan helper
+            $path = Str::lower("/images/members/{$fileName}");
+
+            // 4. Simpan dengan metode yang lebih aman
+            $storage->putFileAs('images/members', $file, $fileName);
+
+            // 5. Hapus file lama hanya setelah upload berhasil
+            $oldAvatar = $member->avatar;
             $member->update(['avatar' => $path]);
 
+            if ($oldAvatar && $storage->exists($oldAvatar)) {
+                $storage->delete($oldAvatar);
+            }
+
             return ResponseSuccess::successUpdated(
-                ['member' => $member],
+                ['member' => $member->fresh()], // Fresh data
                 'Gambar berhasil diupload'
             );
         } catch (Exception $e) {
+            // 6. Log error untuk debugging
+            Log::error('Upload image failed: ' . $e->getMessage(), [
+                'member_id' => $id,
+                'error' => $e->getTraceAsString()
+            ]);
             return ResponseFail::exception($e);
         }
     }
 
+    public function getImage(int|string $id, Request $request)
+    {
+        try {
+            $member = $this->findMember($id);
+
+            if (!$member->avatar) {
+                return ResponseFail::failNotFound('Gambar belum diunggah');
+            }
+
+            $storage = Storage::disk('images');
+            $avatarPath = $member->avatar;
+
+            // Validasi path
+            if (!$storage->exists($avatarPath)) {
+                return ResponseFail::failNotFound('Gambar tidak ditemukan');
+            }
+
+            $absolutePath = $storage->path($avatarPath);
+
+            // Return dengan headers cache
+            return response()->file($absolutePath, [
+                'Content-Type' => $this->getMimeType($avatarPath),
+                'Cache-Control' => 'public, max-age=86400', // Cache 1 hari
+            ]);
+
+        } catch (Exception $e) {
+            Log::error('Get image failed: ' . $e->getMessage());
+            return ResponseFail::exception($e);
+        }
+    }
+
+    private function getMimeType($path): string
+    {
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+        // 9. Tambah validasi dan default lebih aman
+        if (empty($extension)) {
+            return 'application/octet-stream';
+        }
+
+        $mimeTypes = [
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'gif' => 'image/gif',
+            'webp' => 'image/webp',
+            'svg' => 'image/svg+xml',
+            'bmp' => 'image/bmp',
+            'ico' => 'image/x-icon',
+        ];
+
+        return $mimeTypes[$extension] ?? 'application/octet-stream';
+    }
 
     /**
      * Display the specified resource.

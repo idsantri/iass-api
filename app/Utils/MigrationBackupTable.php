@@ -8,32 +8,48 @@ use Illuminate\Support\Facades\File;
 
 class MigrationBackupTable
 {
-    private $tableName;
-    private $timestamp;
     private $backupData;
     private $backupTable;
     private $logFile;
 
-    public function __construct(string $tableName, string $timestamp)
+    public function __construct(private string $tableName, private string $timestamp)
     {
-        $this->tableName = $tableName;
-        $this->timestamp = $timestamp;
 
         $dir = database_path('sql/backup');
         if (!File::isDirectory($dir)) {
             File::makeDirectory($dir, 0755, true);
         }
 
-        $basePath = "{$dir}/{$this->tableName}_{$this->timestamp}";
-        $this->backupData = "{$basePath}_data.sql";
-        $this->backupTable = "{$basePath}_table.sql";
-        $this->logFile = "{$basePath}_log.log";
+        $basePath = "{$dir}/{$this->tableName}-{$this->timestamp}";
+        $this->backupData = "{$basePath}-data.sql";
+        $this->backupTable = "{$basePath}-table.sql";
+        $this->logFile = "{$basePath}-log.log";
     }
 
     private function log($message)
     {
         $time = date('Y-m-d H:i:s');
         File::append($this->logFile, "[$time] $message\n");
+    }
+
+    private function ensureBackupDirectory()
+    {
+        $backupDir = database_path('sql/backup');
+        if (!File::isDirectory($backupDir)) {
+            File::makeDirectory($backupDir, 0755, true);
+        }
+    }
+
+    private function removeOldBackupFiles()
+    {
+        if (File::exists($this->backupTable)) {
+            File::delete($this->backupTable);
+            $this->log("Removed existing table backup file");
+        }
+        if (File::exists($this->backupData)) {
+            File::delete($this->backupData);
+            $this->log("Removed existing data backup file");
+        }
     }
 
     public function dropTable()
@@ -70,31 +86,54 @@ class MigrationBackupTable
     {
         try {
             $rowCount = DB::table($this->tableName)->count();
-            if ($rowCount > 0) {
-                $this->log("Backing up $rowCount rows...");
-                $data = DB::table($this->tableName)->get();
-                $firstRow = $data->first();
-                $columns = array_map(fn($col) => "`$col`", array_keys((array) $firstRow));
-                $sqlHeader = "INSERT INTO `{$this->tableName}` (" . implode(', ', $columns) . ") VALUES ";
 
-                $valuesList = [];
-                foreach ($data as $row) {
-                    $values = array_map(function ($value) {
-                        if (is_null($value))
-                            return 'NULL';
-                        return is_numeric($value) ? $value : "'" . addslashes($value) . "'";
-                    }, (array) $row);
-                    $valuesList[] = "(" . implode(", ", $values) . ")";
+            if ($rowCount === 0) {
+                $this->log("Table '{$this->tableName}' is empty. Skipping data backup.");
+                File::put($this->backupData, "-- No data to backup\n");
+                return true;
+            }
 
-                    if (count($valuesList) >= 1000) {
-                        File::append($this->backupData, $sqlHeader . implode(",\n", $valuesList) . ";\n");
-                        $valuesList = [];
-                    }
-                }
-                if (!empty($valuesList)) {
+            $this->log("Backing up $rowCount rows...");
+            $data = DB::table($this->tableName)->get();
+            $firstRow = $data->first();
+
+            if (!$firstRow) {
+                $this->log("ERROR: Unable to get table structure");
+                throw new \Exception('Unable to get table structure');
+            }
+
+            $columns = array_map(fn($col) => "`$col`", array_keys((array) $firstRow));
+            $sqlHeader = "INSERT INTO `{$this->tableName}` (" . implode(', ', $columns) . ") VALUES ";
+
+            $processedRows = 0;
+            $valuesList = [];
+
+            foreach ($data as $row) {
+                $values = array_map(function ($value) {
+                    if (is_null($value))
+                        return 'NULL';
+                    return is_numeric($value) ? $value : "'" . addslashes($value) . "'";
+                }, (array) $row);
+                $valuesList[] = "(" . implode(", ", $values) . ")";
+
+                if (count($valuesList) >= 1000) {
                     File::append($this->backupData, $sqlHeader . implode(",\n", $valuesList) . ";\n");
+                    $processedRows += count($valuesList);
+                    $this->log("Backed up $processedRows of $rowCount rows");
+                    $valuesList = [];
                 }
             }
+
+            if (!empty($valuesList)) {
+                File::append($this->backupData, $sqlHeader . implode(",\n", $valuesList) . ";\n");
+                $processedRows += count($valuesList);
+            }
+
+            $this->log("Data backup completed. Total rows backed up: $processedRows");
+
+            $fileSize = round(File::size($this->backupData) / 1024 / 1024, 2);
+            $this->log("Data backup file size: {$fileSize}MB");
+
             return true;
         } catch (\Exception $e) {
             $this->log("BACKUP DATA ERROR: " . $e->getMessage());
@@ -108,6 +147,10 @@ class MigrationBackupTable
             $this->log("Abort: Table '{$this->tableName}' not found.");
             return;
         }
+
+        $this->ensureBackupDirectory();
+        $this->removeOldBackupFiles();
+        $this->log("Starting backup process");
 
         $this->backupStructure();
         $this->backupData();
@@ -123,6 +166,8 @@ class MigrationBackupTable
                 $this->log("Restore failed: Backup structure file not found.");
                 return false;
             }
+
+            $this->log("Found table backup file");
 
             // Memanfaatkan method yang sudah ada untuk mematikan FK dan drop tabel
             $this->dropTable();
@@ -142,11 +187,20 @@ class MigrationBackupTable
     {
         try {
             if (!File::exists($this->backupData)) {
-                $this->log("No data backup file found to restore.");
+                $this->log("WARNING: Data backup file not found. Table restored with empty data.");
                 return false;
             }
 
+            $fileSize = round(File::size($this->backupData) / 1024 / 1024, 2);
+            $this->log("Found data backup file, size: {$fileSize}MB");
+
             $content = File::get($this->backupData);
+
+            if (trim($content) === '-- No data to backup') {
+                $this->log("No data to restore (table was empty)");
+                return true;
+            }
+
             // Menambahkan IGNORE agar tidak error jika ada duplikasi data
             $content = str_replace('INSERT INTO', 'INSERT IGNORE INTO', $content);
 
@@ -154,7 +208,9 @@ class MigrationBackupTable
             DB::unprepared($content);
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
-            $this->log("Data restored.");
+            $restoredCount = DB::table($this->tableName)->count();
+            $this->log("Data restored. Total rows restored: $restoredCount");
+
             return true;
         } catch (\Exception $e) {
             $this->log("RESTORE DATA ERROR: " . $e->getMessage());

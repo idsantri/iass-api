@@ -8,11 +8,12 @@ use App\Utils\MigrationBackupTable;
 
 return new class extends Migration {
     private $backup;
-    private $tableName = 'activity_absences';
+    private $table = 'activity_absences';
+    private $time = '2026_01_08';
 
     public function __construct()
     {
-        $this->backup = new MigrationBackupTable($this->tableName, '2026_01_08_120443');
+        $this->backup = new MigrationBackupTable($this->table, $this->time);
     }
 
     public function up(): void
@@ -22,17 +23,17 @@ return new class extends Migration {
         $this->backup->backupData();
 
         // 2. Jalankan transformasi
-        Schema::table($this->tableName, function (Blueprint $table) {
+        Schema::table($this->table, function (Blueprint $table) {
             $table->dateTime('hadir_at')->nullable()->after('member_id');
         });
 
-        DB::unprepared("UPDATE $this->tableName a SET a.hadir_at = a.created_at WHERE a.hadir=1;");
+        DB::unprepared("UPDATE $this->table a SET a.hadir_at = a.created_at WHERE a.hadir=1;");
 
-        Schema::table($this->tableName, function (Blueprint $table) {
+        Schema::table($this->table, function (Blueprint $table) {
             $table->dropColumn('hadir');
         });
 
-        Schema::table($this->tableName, function (Blueprint $table) {
+        Schema::table($this->table, function (Blueprint $table) {
             $table->boolean('hadir')
                 ->storedAs('IF(hadir_at IS NOT NULL, TRUE, FALSE)')
                 ->after('member_id');

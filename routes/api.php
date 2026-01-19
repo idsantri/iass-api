@@ -14,3 +14,6 @@ require __DIR__ . '/api/activity-absences.php';
 require __DIR__ . '/api/activity-notes.php';
 
 require __DIR__ . '/api/absence-nks.php';
+
+require __DIR__ . '/api/bansuses.php';
+

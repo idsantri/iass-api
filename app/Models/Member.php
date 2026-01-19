@@ -23,6 +23,13 @@ class Member extends Model
     protected $guarded = [];
     public $incrementing = false;
 
+    protected $hidden = [
+        'created_at',
+        'created_by',
+        'updated_at',
+        'updated_by',
+    ];
+
     protected static function boot()
     {
         parent::boot();
@@ -45,6 +52,9 @@ class Member extends Model
     protected $appends = ['keanggotaan', 'alamat_lengkap', 'alamat_singkat', 'avatar_url'];
     public function getKeanggotaanAttribute()
     {
+        if (!isset($this->attributes['alumni'])) {
+            return null;
+        }
         return $this->attributes['alumni'] == true ? 'IASS' : 'Sidogirian';
     }
 

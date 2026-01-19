@@ -120,6 +120,8 @@ class SetupController extends Controller
             'statuses_max',
             'activity_absences_nks_by_komisariat',
             'activity_absences_nks_by_members',
+            'bansus_statuses_max',
+            'bansus_positions_max',
         ];
 
         foreach ($views as $view) {

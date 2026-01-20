@@ -6,24 +6,20 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Summary of Bansus
- * @property string $id
+ * @property string|int $id
  * @property int $member_id
  */
 
 class Bansus extends Model
 {
+    use HideFieldsTrait;
+
     protected $table = 'bansuses';
     protected $primaryKey = 'id';
     protected $keyType = 'int';
     public $incrementing = false;
     protected $guarded = [];
     // protected $with = ['member'];
-    protected $hidden = [
-        'created_at',
-        'created_by',
-        'updated_at',
-        'updated_by',
-    ];
 
     protected static function boot()
     {
@@ -118,6 +114,7 @@ class Bansus extends Model
     public static function rules()
     {
         return [
+            'id' => ['nullable', 'string'],
             'member_id' => ['required', 'numeric', 'exists:members,id'],
         ];
     }

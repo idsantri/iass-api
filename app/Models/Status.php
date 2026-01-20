@@ -2,13 +2,29 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Summary of Status
+ * @property int $id
+ * @property int|string $member_id
+ * @property Carbon $created_at
+ */
 class Status extends Model
 {
+    use HideFieldsTrait;
+
     protected $table = 'statuses';
     protected $guarded = [];
+
+    protected $appends = ['cr_at'];
+
+    public function getCrAtAttribute()
+    {
+        return $this->created_at;
+    }
 
     public function member()
     {

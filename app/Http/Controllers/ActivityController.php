@@ -15,27 +15,41 @@ class ActivityController extends Controller
     public function __construct(Request $request)
     {
         // Deteksi lingkup dari route
-        // $this->lingkup = str_contains(strtolower($request->route()->getPrefix()), 'wilayah')
-        //     ? 'Wilayah'
-        //     : 'Komisariat';
-
         $routeName = $request->route()->getName() ?? '';
-        $this->lingkup = str_starts_with($routeName, 'wilayah.')
-            ? 'Wilayah'
-            : 'Komisariat';
+        switch ($routeName) {
+            case str_starts_with($routeName, 'wilayah.'):
+                $this->lingkup = 'Wilayah';
+                break;
+            case str_starts_with($routeName, 'komisariat.'):
+                $this->lingkup = 'Komisariat';
+                break;
+            case str_starts_with($routeName, 'bansus.'):
+                $this->lingkup = 'Bansus';
+                break;
+            default:
+                throw new Exception("Lingkup tidak dikenali");
+        }
         $request->merge(['lingkup' => $this->lingkup]);
     }
 
     private function getQuery()
     {
-        return $this->lingkup === 'Wilayah'
-            ? Activity::wilayah()
-            : Activity::komisariat();
+        return match ($this->lingkup) {
+            'Wilayah' => Activity::wilayah(),
+            'Komisariat' => Activity::komisariat(),
+            'Bansus' => Activity::bansus(),
+            default => throw new Exception("Lingkup tidak dikenali"),
+        };
     }
 
     private function shouldCheckKomisariat(): bool
     {
         return $this->lingkup === 'Komisariat';
+    }
+
+    private function shouldCheckBansus(): bool
+    {
+        return $this->lingkup === 'Bansus';
     }
 
     private function findActivity(string|int $id)

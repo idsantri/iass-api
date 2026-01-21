@@ -44,6 +44,7 @@ class SetupController extends Controller
             'Pengurus Wilayah',
             'Pengurus Komisariat',
             'Admin Anggota',
+            'Bansus',
         ];
 
         try {

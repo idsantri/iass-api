@@ -9,28 +9,28 @@ Route::prefix('bansuses')
     ->middleware(['auth:sanctum', 'force.password.change'])
     ->group(function () {
         Route::get('', [BansusController::class, 'index']);
-        Route::post('', [BansusController::class, 'store'])->middleware(['role:Admin Anggota']); // TODO: change role as needed
+        Route::post('', [BansusController::class, 'store'])->middleware(['role:Bansus']);
         Route::get('{id}', [BansusController::class, 'show']);
-        Route::put('{id}', [BansusController::class, 'update'])->middleware(['role:Admin Anggota']); // TODO: change role as needed
-        Route::delete('{id}', [BansusController::class, 'destroy'])->middleware(['role:Admin Anggota']); // TODO: change role as needed
+        Route::put('{id}', [BansusController::class, 'update'])->middleware(['role:Bansus']);
+        Route::delete('{id}', [BansusController::class, 'destroy'])->middleware(['role:Bansus']);
     });
 
 Route::prefix('bansus-statuses')
     ->middleware(['auth:sanctum', 'force.password.change'])
     ->group(function () {
         Route::get('', [BansusStatusController::class, 'index']);
-        Route::post('', [BansusStatusController::class, 'store'])->middleware(['role:Admin Anggota']); // TODO: change role as needed
+        Route::post('', [BansusStatusController::class, 'store'])->middleware(['role:Bansus']);
         Route::get('{id}', [BansusStatusController::class, 'show']);
-        Route::put('{id}', [BansusStatusController::class, 'update'])->middleware(['role:Admin Anggota']); // TODO: change role as needed
-        Route::delete('{id}', [BansusStatusController::class, 'destroy'])->middleware(['role:Admin Anggota']); // TODO: change role as needed
+        Route::put('{id}', [BansusStatusController::class, 'update'])->middleware(['role:Bansus']);
+        Route::delete('{id}', [BansusStatusController::class, 'destroy'])->middleware(['role:Bansus']);
     });
 
 Route::prefix('bansus-positions')
     ->middleware(['auth:sanctum', 'force.password.change'])
     ->group(function () {
         Route::get('', [BansusPositionController::class, 'index']);
-        Route::post('', [BansusPositionController::class, 'store'])->middleware(['role:Admin Anggota']); // TODO: change role as needed
+        Route::post('', [BansusPositionController::class, 'store'])->middleware(['role:Bansus']);
         Route::get('{id}', [BansusPositionController::class, 'show']);
-        Route::put('{id}', [BansusPositionController::class, 'update'])->middleware(['role:Admin Anggota']); // TODO: change role as needed
-        Route::delete('{id}', [BansusPositionController::class, 'destroy'])->middleware(['role:Admin Anggota']); // TODO: change role as needed
+        Route::put('{id}', [BansusPositionController::class, 'update'])->middleware(['role:Bansus']);
+        Route::delete('{id}', [BansusPositionController::class, 'destroy'])->middleware(['role:Bansus']);
     });

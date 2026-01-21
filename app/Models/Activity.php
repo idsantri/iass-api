@@ -48,6 +48,11 @@ class Activity extends Model
         return $query->where('lingkup', 'Wilayah');
     }
 
+    public function scopeBansus($query)
+    {
+        return $query->where('lingkup', 'Bansus');
+    }
+
     public static function rules($id = null)
     {
         return [

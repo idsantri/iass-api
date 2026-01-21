@@ -25,3 +25,10 @@ Route::prefix('komisariat/activities')
     ->group(function () {
         activityRoutes('Pengurus Komisariat');
     });
+
+Route::prefix('bansus/activities')
+    ->name('bansus.activities.')
+    ->middleware(['auth:sanctum', 'force.password.change'])
+    ->group(function () {
+        activityRoutes('Bansus');
+    });

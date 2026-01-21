@@ -30,6 +30,11 @@ class ActivityAbsenceController extends Controller
         return $this->lingkup === 'Komisariat';
     }
 
+    private function shouldCheckBansus(): bool
+    {
+        return $this->lingkup === 'Bansus';
+    }
+
     private function belongsToUser(Activity $activity, $user): bool
     {
         return strtolower($activity->komisariat) === strtolower($user->komisariat);
@@ -281,7 +286,7 @@ class ActivityAbsenceController extends Controller
 
         // kegiatan wilayah
         $user = $request->user();
-        if(strtolower($activity->lingkup) =='wilayah' && !$user->hasRole('Admin')){
+        if (strtolower($activity->lingkup) == 'wilayah' && !$user->hasRole('Admin')) {
             return ResponseFail::failUnauthorized("Hanya Admin yang dapat menghapus data absen pada kegiatan lingkup Wilayah");
         }
 

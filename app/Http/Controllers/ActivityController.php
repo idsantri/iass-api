@@ -72,9 +72,9 @@ class ActivityController extends Controller
         $query = $this->getQuery()->where($request->query());
 
         // Komisariat hanya bisa lihat milik sendiri
-        if ($this->shouldCheckKomisariat()) {
-            $query->where('komisariat', $request->user()->komisariat);
-        }
+        // if ($this->shouldCheckKomisariat()) {
+        //     $query->where('komisariat', $request->user()->komisariat);
+        // }
 
         $activities = $query->orderBy('tgl_m', 'desc')->get();
 

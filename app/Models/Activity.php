@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Utils\DateHijri;
 use App\Utils\TahunAjaran;
+use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
  * Summary of Activity
@@ -25,6 +27,24 @@ class Activity extends Model
     protected $primaryKey = 'id';
     protected $keyType = 'int';
     public $incrementing = true;
+
+    protected $casts = [
+        'tgl_m' => 'datetime',
+        // 'locked' => 'boolean',
+    ];
+
+    protected function tglM(): Attribute
+    {
+        return Attribute::make(
+            set: function ($value) {
+                $clientTimezone = request()->header('X-Timezone', 'UTC');
+
+                return Carbon::parse($value, $clientTimezone)
+                    ->setTimezone(config('app.timezone'))
+                    ->toDateTimeString();
+            },
+        );
+    }
 
     protected $appends = ['th_ajaran_h', 'tahun_bulan'];
 

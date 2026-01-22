@@ -3,6 +3,11 @@
 use App\Http\Controllers\ReportAbsenceNksController;
 use Illuminate\Support\Facades\Route;
 
+// TODO: delete it
+
+/**
+ * @deprecated 
+ */
 Route::prefix('absence-nks')
     ->middleware(['auth:sanctum'])
     ->group(function () {

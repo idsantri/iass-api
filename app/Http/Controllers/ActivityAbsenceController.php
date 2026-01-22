@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Exception;
+use App\Models\Bansus;
 use App\Models\Member;
 use App\Models\Status;
 use App\Models\Activity;
@@ -20,9 +21,19 @@ class ActivityAbsenceController extends Controller
     {
         // Deteksi lingkup dari route name (konsisten dengan controller lain)
         $routeName = $request->route()->getName() ?? '';
-        $this->lingkup = str_starts_with($routeName, 'wilayah.')
-            ? 'Wilayah'
-            : 'Komisariat';
+        switch ($routeName) {
+            case str_starts_with($routeName, 'wilayah.'):
+                $this->lingkup = 'Wilayah';
+                break;
+            case str_starts_with($routeName, 'komisariat.'):
+                $this->lingkup = 'Komisariat';
+                break;
+            case str_starts_with($routeName, 'bansus.'):
+                $this->lingkup = 'Bansus';
+                break;
+            default:
+                throw new Exception("Lingkup tidak dikenali");
+        }
     }
 
     private function shouldCheckKomisariat(): bool
@@ -40,10 +51,29 @@ class ActivityAbsenceController extends Controller
         return strtolower($activity->komisariat) === strtolower($user->komisariat);
     }
 
+    private function belongsToBansus(Activity $activity, $user): bool
+    {
+        return $activity->lingkup === 'Bansus' && $user->hasRole('Bansus');
+    }
+
+    private function validateBansus(Member $member): void
+    {
+        if ($this->shouldCheckBansus()) {
+            $exists = Bansus::where('member_id', $member->id)->first();
+            if (!$exists) {
+                throw new Exception('Bansus tidak ditemukan', 422);
+            }
+        }
+    }
+
     private function validateActivityAccess(Activity $activity, $user): void
     {
         if ($this->shouldCheckKomisariat() && !$this->belongsToUser($activity, $user)) {
-            throw new Exception('Komisariat tidak sesuai');
+            throw new Exception('Komisariat tidak sesuai', 403);
+        }
+
+        if ($this->shouldCheckBansus() && !$this->belongsToBansus($activity, $user)) {
+            throw new Exception('Akses bansus!', 403);
         }
     }
 
@@ -84,12 +114,15 @@ class ActivityAbsenceController extends Controller
             return ResponseFail::failUnauthorized("Kegiatan sudah terkunci");
         }
 
+        // validate
         try {
             $this->validateActivityAccess($activity, $request->user());
+            $this->validateBansus($member);
         } catch (Exception $e) {
-            return ResponseFail::failUnauthorized($e->getMessage());
+            return ResponseFail::exception($e);
         }
 
+        // update
         try {
 
             $absence = ActivityAbsence::where($validated)->first();
@@ -118,6 +151,11 @@ class ActivityAbsenceController extends Controller
      */
     public function create(Request $request)
     {
+        // Bansus one by one
+        if ($this->shouldCheckBansus()) {
+            return ResponseFail::failUnprocessableEntity('Silakan input kehadiran via scan QR Code');
+        }
+
         $validated = $request->validate([
             'activity_id' => 'required|exists:activities,id',
         ]);
@@ -176,7 +214,8 @@ class ActivityAbsenceController extends Controller
     }
 
     /**
-     * Show all absences for a specific activity, pengganti index
+     * Show all absences for a specific activity, 
+     * replacement for index
      */
     public function absenceByActivity(string|int $activity_id, Request $request)
     {

@@ -32,18 +32,18 @@ class ActivityNoteController extends Controller
         }
     }
 
-    private function shouldCheckKomisariat(): bool
+    private function komisariatRoute(): bool
     {
         return $this->lingkup === 'Komisariat';
     }
 
-    private function shouldCheckBansus(): bool
+    private function bansusRoute(): bool
     {
         return $this->lingkup === 'Bansus';
     }
 
 
-    private function belongsToUser(Activity $activity, $user): bool
+    private function belongsToKomisariatUser(Activity $activity, $user): bool
     {
         return strtolower($activity->komisariat) === strtolower($user->komisariat);
     }
@@ -64,11 +64,11 @@ class ActivityNoteController extends Controller
 
     private function validateActivityAccess(Activity $activity, $user): void
     {
-        if ($this->shouldCheckKomisariat() && !$this->belongsToUser($activity, $user)) {
+        if ($this->komisariatRoute() && !$this->belongsToKomisariatUser($activity, $user)) {
             throw new Exception('Komisariat tidak sesuai');
         }
 
-        if ($this->shouldCheckBansus() && !$this->belongsToBansus($activity, $user)) {
+        if ($this->bansusRoute() && !$this->belongsToBansus($activity, $user)) {
             throw new Exception('Akses bansus!', 403);
         }
     }

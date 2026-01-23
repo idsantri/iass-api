@@ -36,17 +36,17 @@ class ActivityAbsenceController extends Controller
         }
     }
 
-    private function shouldCheckKomisariat(): bool
+    private function komisariatRoute(): bool
     {
         return $this->lingkup === 'Komisariat';
     }
 
-    private function shouldCheckBansus(): bool
+    private function bansusRoute(): bool
     {
         return $this->lingkup === 'Bansus';
     }
 
-    private function belongsToUser(Activity $activity, $user): bool
+    private function belongsToKomisariatUser(Activity $activity, $user): bool
     {
         return strtolower($activity->komisariat) === strtolower($user->komisariat);
     }
@@ -58,7 +58,7 @@ class ActivityAbsenceController extends Controller
 
     private function validateBansus(Member $member): void
     {
-        if ($this->shouldCheckBansus()) {
+        if ($this->bansusRoute()) {
             $exists = Bansus::where('member_id', $member->id)->first();
             if (!$exists) {
                 throw new Exception('Bansus tidak ditemukan', 422);
@@ -68,11 +68,11 @@ class ActivityAbsenceController extends Controller
 
     private function validateActivityAccess(Activity $activity, $user): void
     {
-        if ($this->shouldCheckKomisariat() && !$this->belongsToUser($activity, $user)) {
+        if ($this->komisariatRoute() && !$this->belongsToKomisariatUser($activity, $user)) {
             throw new Exception('Komisariat tidak sesuai', 403);
         }
 
-        if ($this->shouldCheckBansus() && !$this->belongsToBansus($activity, $user)) {
+        if ($this->bansusRoute() && !$this->belongsToBansus($activity, $user)) {
             throw new Exception('Akses bansus!', 403);
         }
     }
@@ -122,22 +122,37 @@ class ActivityAbsenceController extends Controller
             return ResponseFail::exception($e);
         }
 
-        // update
+        // update or create
         try {
 
             $absence = ActivityAbsence::where($validated)->first();
-            $isHadir = $absence ? $absence->hadir : false;
+            if ($absence) {
+                // exists, update or not
+                if ($absence->hadir) {
+                    // do not update if already hadir, just return
+                    $absence->member_nama = $member->nama;
+                    $absence->activity_komisariat = $activity->komisariat;
 
-            if ($isHadir) {
-                return ResponseSuccess::success("Salam $member->nama. Data Anda sudah tercatat ($activity->nama — $activity->komisariat)");
+                    return ResponseSuccess::successUpdated(
+                        ['absence' => $absence],
+                        "Salam $member->nama. Data Anda sudah tercatat ($activity->nama — $activity->komisariat)",
+                    );
+
+                } else {
+                    // update
+                    $absence->update(['hadir_at' => Carbon::now('UTC')]);
+                }
+
+            } else {
+                // does not exists, create new
+                $absence = ActivityAbsence::create($validated + ['hadir_at' => Carbon::now('UTC')]);
             }
 
-            ActivityAbsence::updateOrCreate($validated, ['hadir_at' => Carbon::now('UTC')]);
-            $absence->refresh();
+
             $absence->member_nama = $member->nama;
             $absence->activity_komisariat = $activity->komisariat;
 
-            return ResponseSuccess::successCreated(
+            return ResponseSuccess::successUpdated(
                 data: ['absence' => $absence],
                 message: "Selamat datang $member->nama di kegiatan $activity->nama $activity->komisariat"
             );
@@ -152,7 +167,7 @@ class ActivityAbsenceController extends Controller
     public function create(Request $request)
     {
         // Bansus one by one
-        if ($this->shouldCheckBansus()) {
+        if ($this->bansusRoute()) {
             return ResponseFail::failUnprocessableEntity('Silakan input kehadiran via scan QR Code');
         }
 
@@ -182,7 +197,7 @@ class ActivityAbsenceController extends Controller
                 ->select('member_id');
 
             // Filter by komisariat untuk lingkup Komisariat
-            if ($this->shouldCheckKomisariat()) {
+            if ($this->komisariatRoute()) {
                 $query->where('members.komisariat', $activity->komisariat);
             }
 
@@ -214,7 +229,7 @@ class ActivityAbsenceController extends Controller
     }
 
     /**
-     * Show all absences for a specific activity, 
+     * Show all absences for a specific activity,
      * replacement for index
      */
     public function absenceByActivity(string|int $activity_id, Request $request)

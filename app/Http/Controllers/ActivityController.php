@@ -42,12 +42,12 @@ class ActivityController extends Controller
         };
     }
 
-    private function shouldCheckKomisariat(): bool
+    private function komisariatRoute(): bool
     {
         return $this->lingkup === 'Komisariat';
     }
 
-    private function shouldCheckBansus(): bool
+    private function bansusRoute(): bool
     {
         return $this->lingkup === 'Bansus';
     }
@@ -63,14 +63,14 @@ class ActivityController extends Controller
         return $activity;
     }
 
-    private function belongsToUser(Activity $activity, $user): bool
+    private function belongsToKomisariatUser(Activity $activity, $user): bool
     {
         return strtolower($activity->komisariat) === strtolower($user->komisariat);
     }
 
     private function validateKomisariat(array $validated, $user, string $context = ''): void
     {
-        if (!$this->shouldCheckKomisariat()) {
+        if (!$this->komisariatRoute()) {
             return;
         }
 
@@ -115,7 +115,7 @@ class ActivityController extends Controller
         try {
             $activity = $this->findActivity($id);
 
-            if ($this->shouldCheckKomisariat() && !$this->belongsToUser($activity, $request->user())) {
+            if ($this->komisariatRoute() && !$this->belongsToKomisariatUser($activity, $request->user())) {
                 return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
             }
 
@@ -131,7 +131,7 @@ class ActivityController extends Controller
             $activity = $this->findActivity($id);
 
             // Check komisariat asal
-            if ($this->shouldCheckKomisariat() && !$this->belongsToUser($activity, $request->user())) {
+            if ($this->komisariatRoute() && !$this->belongsToKomisariatUser($activity, $request->user())) {
                 return ResponseFail::failUnauthorized("Komisariat tidak sesuai #1");
             }
 
@@ -153,7 +153,7 @@ class ActivityController extends Controller
         try {
             $activity = $this->findActivity($id);
 
-            if ($this->shouldCheckKomisariat() && !$this->belongsToUser($activity, $request->user())) {
+            if ($this->komisariatRoute() && !$this->belongsToKomisariatUser($activity, $request->user())) {
                 return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
             }
 

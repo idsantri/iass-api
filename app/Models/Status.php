@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Status extends Model
 {
-    use HideFieldsTrait;
+    use HideFieldsTrait, UserByTrait;
 
     protected $table = 'statuses';
     protected $guarded = [];

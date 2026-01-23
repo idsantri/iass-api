@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Member extends Model
 {
+    use HideFieldsTrait, UserByTrait;
+
     protected $table = "members";
     protected $guarded = [];
     public $incrementing = false;

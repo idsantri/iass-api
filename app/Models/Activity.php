@@ -22,7 +22,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Activity extends Model
 {
-    use HideFieldsTrait;
+    use HideFieldsTrait, UserByTrait;
+
     protected $table = 'activities';
     protected $guarded = ['id', 'th_ajaran_h'];
     protected $primaryKey = 'id';

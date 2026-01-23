@@ -14,7 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class BansusStatus extends Model
 {
-    use HideFieldsTrait;
+    use HideFieldsTrait, UserByTrait;
+
     protected $table = 'bansus_statuses';
     protected $primaryKey = 'id';
     protected $keyType = 'int';

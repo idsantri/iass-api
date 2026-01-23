@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class ActivityNote extends Model
 {
+    use HideFieldsTrait, UserByTrait;
+
     protected $table = 'activity_notes';
     protected $guarded = [];
     protected $primaryKey = 'id';

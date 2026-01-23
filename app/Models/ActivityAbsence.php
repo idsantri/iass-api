@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ActivityAbsence extends Model
 {
+    use HideFieldsTrait, UserByTrait;
+
     protected $table = 'activity_absences';
     protected $guarded = ['id', 'hadir'];
     protected $primaryKey = 'id';
@@ -31,7 +33,7 @@ class ActivityAbsence extends Model
     public static function reportByActivityId($activity_id)
     {
         return DB::select(
-            "SELECT 
+            "SELECT
                         m.komisariat,
                         COUNT(a.id) AS jumlah,
                         SUM(IF(a.hadir, 1, 0)) AS hadir

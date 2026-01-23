@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Bansus extends Model
 {
-    use HideFieldsTrait;
+    use HideFieldsTrait, UserByTrait;
 
     protected $table = 'bansuses';
     protected $primaryKey = 'id';

@@ -8,7 +8,7 @@ class TahunAjaran
      * @param string|int $dateHijri
      * @return string
      */
-    static function getHijri(string|int $dateHijri): string
+    public static function getHijri(string|int $dateHijri): string
     {
         $bulan = substr($dateHijri, 4, 2);
         $tahun = substr($dateHijri, 0, 4);
@@ -17,7 +17,7 @@ class TahunAjaran
         if (strlen($dateHijri) != 8 || !ctype_digit($dateHijri) || $bulan == 0 || $tahun == 0 || $bulan > 12) {
             return '';
         }
-        if ($bulan <= 8) {
+        if ($bulan <= 9) {
             $tahun1 = $tahun - 1;
             $tahun2 = $tahun;
         } else {

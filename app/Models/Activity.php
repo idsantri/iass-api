@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use App\Utils\DateHijri;
 use App\Utils\TahunAjaran;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  * Summary of Activity
  * @property int $id
  * @property string $tgl_h
- * @property \Illuminate\Support\Carbon $tgl_m
+ * @property Carbon $tgl_m
  * @property string $lingkup
  * @property string $nama
  * @property string $komisariat
@@ -20,17 +21,28 @@ use Illuminate\Database\Eloquent\Model;
 
 class Activity extends Model
 {
+    use HideFieldsTrait;
     protected $table = 'activities';
-    protected $guarded = [];
+    protected $guarded = ['id', 'th_ajaran_h'];
     protected $primaryKey = 'id';
     protected $keyType = 'int';
     public $incrementing = true;
 
-    protected $appends = ['th_ajaran_h', 'tahun_bulan'];
+    protected $appends = ['tahun_bulan'];
 
-    public function getThAjaranHAttribute()
+    protected static function boot()
     {
-        return $this->tgl_h ? TahunAjaran::getHijri($this->tgl_h) : '';
+        parent::boot();
+
+        static::saving(function ($model) {
+            $model->tgl_h = $model->tgl_h ??= DateHijri::m2h($model->tgl_m);
+            $model->th_ajaran_h = TahunAjaran::getHijri($model->tgl_h);
+        });
+    }
+
+    protected function casts()
+    {
+        return ['tgl_m' => 'datetime'];
     }
 
     public function getTahunBulanAttribute()

@@ -17,9 +17,19 @@ class ActivityNoteController extends Controller
     {
         // Deteksi lingkup dari route name (konsisten dengan ActivityController)
         $routeName = $request->route()->getName() ?? '';
-        $this->lingkup = str_starts_with($routeName, 'wilayah.')
-            ? 'Wilayah'
-            : 'Komisariat';
+        switch ($routeName) {
+            case str_starts_with($routeName, 'wilayah.'):
+                $this->lingkup = 'Wilayah';
+                break;
+            case str_starts_with($routeName, 'komisariat.'):
+                $this->lingkup = 'Komisariat';
+                break;
+            case str_starts_with($routeName, 'bansus.'):
+                $this->lingkup = 'Bansus';
+                break;
+            default:
+                throw new Exception("Lingkup tidak dikenali");
+        }
     }
 
     private function shouldCheckKomisariat(): bool
@@ -27,9 +37,20 @@ class ActivityNoteController extends Controller
         return $this->lingkup === 'Komisariat';
     }
 
+    private function shouldCheckBansus(): bool
+    {
+        return $this->lingkup === 'Bansus';
+    }
+
+
     private function belongsToUser(Activity $activity, $user): bool
     {
         return strtolower($activity->komisariat) === strtolower($user->komisariat);
+    }
+
+    private function belongsToBansus(Activity $activity, $user): bool
+    {
+        return $activity->lingkup === 'Bansus' && $user->hasRole('Bansus');
     }
 
     private function findNote(string|int $id)
@@ -45,6 +66,10 @@ class ActivityNoteController extends Controller
     {
         if ($this->shouldCheckKomisariat() && !$this->belongsToUser($activity, $user)) {
             throw new Exception('Komisariat tidak sesuai');
+        }
+
+        if ($this->shouldCheckBansus() && !$this->belongsToBansus($activity, $user)) {
+            throw new Exception('Akses bansus!', 403);
         }
     }
 

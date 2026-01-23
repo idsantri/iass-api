@@ -1,0 +1,31 @@
+meta {
+  name: update
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{url_base}}/bansus-statuses/0
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "id": 3,
+    "nama": "Hartana Budiman M.M.",
+    "alumni":1,
+    "wilayah":"Bangkalan",
+    "komisariat":"Socah",
+    "kelompok":"Barat"
+         
+  }
+}

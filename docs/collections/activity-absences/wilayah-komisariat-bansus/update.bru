@@ -1,0 +1,25 @@
+meta {
+  name: update
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{url_base}}/komisariat/absences/1
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "hadir":1
+  }
+}

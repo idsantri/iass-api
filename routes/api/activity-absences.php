@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ActivityAbsenceController;
+use App\Http\Controllers\ReportAbsenceNksController;
 
 function absenceRoutes($role)
 {
@@ -23,6 +24,12 @@ Route::prefix('wilayah/absences')
     ->middleware(['auth:sanctum'])
     ->group(function () {
         absenceRoutes('Pengurus Wilayah');
+
+        // TODO: fix it
+        Route::get('reports/by-member', [ReportAbsenceNksController::class, 'byMember'])
+            ->middleware(['role:Pengurus Komisariat|Pengurus Wilayah']);
+        Route::get('reports/by-komisariat', [ReportAbsenceNksController::class, 'byKomisariat'])
+            ->middleware(['role:Pengurus Komisariat|Pengurus Wilayah']);
     });
 
 Route::prefix('komisariat/absences')

@@ -2,10 +2,11 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
 use App\Utils\DateHijri;
 use App\Utils\TahunAjaran;
+use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
  * Summary of Activity
@@ -28,6 +29,24 @@ class Activity extends Model
     protected $keyType = 'int';
     public $incrementing = true;
 
+    protected $casts = [
+        'tgl_m' => 'datetime',
+        // 'locked' => 'boolean',
+    ];
+
+    protected function tglM(): Attribute
+    {
+        return Attribute::make(
+            set: function ($value) {
+                $clientTimezone = request()->header('X-Timezone', 'UTC');
+
+                return Carbon::parse($value, $clientTimezone)
+                    ->setTimezone(config('app.timezone'))
+                    ->toDateTimeString();
+            },
+        );
+    }
+
     protected $appends = ['tahun_bulan'];
 
     protected static function boot()
@@ -38,11 +57,6 @@ class Activity extends Model
             $model->tgl_h = $model->tgl_h ??= DateHijri::m2h($model->tgl_m);
             $model->th_ajaran_h = TahunAjaran::getHijri($model->tgl_h);
         });
-    }
-
-    protected function casts()
-    {
-        return ['tgl_m' => 'datetime'];
     }
 
     public function getTahunBulanAttribute()

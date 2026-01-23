@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use Exception;
-use Illuminate\Http\Request;
 use App\Models\Activity;
+use Illuminate\Http\Request;
 use App\Http\Responses\ResponseFail;
 use App\Http\Responses\ResponseSuccess;
 

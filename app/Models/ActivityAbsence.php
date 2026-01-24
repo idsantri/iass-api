@@ -54,6 +54,7 @@ class ActivityAbsence extends Model
                 'activity_id',
                 'member_id',
                 'hadir',
+                'hadir_at',
                 'keterangan',
                 'komisariat',
                 'nama',

@@ -119,8 +119,10 @@ class SetupController extends Controller
             'lists_alamat',
             'lists_kabupaten_kota',
             'statuses_max',
-            'activity_absences_nks_by_komisariat',
-            'activity_absences_nks_by_members',
+            'activity_absences_by_komisariat',
+            'activity_absences_by_members',
+            // 'activity_absences_nks_by_komisariat',
+            // 'activity_absences_nks_by_members',
             'bansus_statuses_max',
             'bansus_positions_max',
         ];

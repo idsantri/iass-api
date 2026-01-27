@@ -1,0 +1,21 @@
+meta {
+  name: by-komisariat
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{url_base}}/reports/absences/by-komisariat?th_ajaran_h=1446-1447&nama=Ngaji Kitab Sidogiri&lingkup=wilayah
+  body: none
+  auth: bearer
+}
+
+params:query {
+  th_ajaran_h: 1446-1447
+  nama: Ngaji Kitab Sidogiri
+  lingkup: wilayah
+}
+
+auth:bearer {
+  token: {{token}}
+}

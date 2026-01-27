@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ActivityAbsenceController;
-use App\Http\Controllers\ReportAbsenceNksController;
+use App\Http\Controllers\AbsenceReportController;
 
 function absenceRoutes($role)
 {
@@ -26,9 +26,9 @@ Route::prefix('wilayah/absences')
         absenceRoutes('Pengurus Wilayah');
 
         // TODO: fix it
-        Route::get('reports/by-member', [ReportAbsenceNksController::class, 'byMember'])
+        Route::get('reports/by-member', [AbsenceReportController::class, 'byMember'])
             ->middleware(['role:Pengurus Komisariat|Pengurus Wilayah']);
-        Route::get('reports/by-komisariat', [ReportAbsenceNksController::class, 'byKomisariat'])
+        Route::get('reports/by-komisariat', [AbsenceReportController::class, 'byKomisariat'])
             ->middleware(['role:Pengurus Komisariat|Pengurus Wilayah']);
     });
 
@@ -44,4 +44,13 @@ Route::prefix('bansus/absences')
     ->middleware(['auth:sanctum'])
     ->group(function () {
         absenceRoutes('Bansus');
+    });
+
+Route::prefix('reports/absences')
+    ->middleware(['auth:sanctum'])
+    ->group(function () {
+        Route::get('by-member', [AbsenceReportController::class, 'byMember'])
+            ->middleware(['role:Pengurus Komisariat|Pengurus Wilayah|Bansus']);
+        Route::get('by-komisariat', [AbsenceReportController::class, 'byKomisariat'])
+            ->middleware(['role:Pengurus Komisariat|Pengurus Wilayah|Bansus']);
     });

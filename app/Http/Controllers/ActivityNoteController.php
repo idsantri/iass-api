@@ -74,7 +74,10 @@ class ActivityNoteController extends Controller
     }
 
     /**
-     * Display a listing of the resource.
+     * Index
+     *
+     * * Display a listing of the resource.
+     * * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function index(Request $request)
     {
@@ -112,7 +115,10 @@ class ActivityNoteController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store
+     *
+     * * Store a newly created resource in storage.
+     * * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function store(Request $request)
     {
@@ -140,7 +146,10 @@ class ActivityNoteController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Show
+     *
+     * * Display the specified resource.
+     * * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function show(string|int $id, Request $request)
     {
@@ -164,7 +173,10 @@ class ActivityNoteController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update
+     *
+     * * Update the specified resource in storage.
+     * * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function update(Request $request, string|int $id)
     {
@@ -193,7 +205,10 @@ class ActivityNoteController extends Controller
     }
 
     /**
+     * Destroy
+     *
      * Remove the specified resource from storage.
+     * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function destroy(string|int $id, Request $request)
     {

@@ -23,7 +23,7 @@ class BansusPositionController extends Controller
     }
 
     /**
-     * Display a listing of the resource.
+     * Index: Display a listing of the resource.
      */
     public function index(Request $request)
     {
@@ -35,7 +35,7 @@ class BansusPositionController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store: Add a newly created resource in storage.
      */
     public function store(Request $request)
     {
@@ -52,7 +52,7 @@ class BansusPositionController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Show: Display the specified resource.
      */
     public function show(string|int $id)
     {
@@ -60,7 +60,7 @@ class BansusPositionController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update: Update the specified resource in storage.
      */
     public function update(Request $request, $id)
     {
@@ -82,7 +82,7 @@ class BansusPositionController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Destroy: Remove the specified resource from storage.
      */
     public function destroy($id)
     {

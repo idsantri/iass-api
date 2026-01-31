@@ -81,6 +81,15 @@ class ActivityController extends Controller
         }
     }
 
+    /**
+     * Index
+     *
+     * * Display a listing of the resource.
+     * * [wilayah/activities, komisariat/activities, bansus/activities]
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function index(Request $request)
     {
         $query = $this->getQuery()->where($request->query());
@@ -95,6 +104,15 @@ class ActivityController extends Controller
         return ResponseSuccess::successFound(['activities' => $activities]);
     }
 
+    /**
+     * Store
+     *
+     * * Store a newly created resource in storage.
+     * * [wilayah/activities, komisariat/activities, bansus/activities]
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function store(Request $request)
     {
         try {
@@ -110,6 +128,16 @@ class ActivityController extends Controller
         }
     }
 
+    /**
+     * Show
+     *
+     * * Display the specified resource.
+     * * [wilayah/activities/{activity}, komisariat/activities/{activity}, bansus/activities/{activity}]
+     *
+     * @param string|int $id
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function show(string|int $id, Request $request)
     {
         try {
@@ -125,6 +153,16 @@ class ActivityController extends Controller
         }
     }
 
+    /**
+     * Update
+     *
+     * * Update the specified resource in storage.
+     * * [wilayah/activities/{activity}, komisariat/activities/{activity}, bansus/activities/{activity}]
+     *
+     * @param Request $request
+     * @param string|int $id
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function update(Request $request, string|int $id)
     {
         try {
@@ -148,6 +186,16 @@ class ActivityController extends Controller
         }
     }
 
+    /**
+     * Destroy
+     *
+     * * Remove the specified resource from storage.
+     * * [wilayah/activities/{activity}, komisariat/activities/{activity}, bansus/activities/{activity}]
+     *
+     * @param string|int $id
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function destroy(string|int $id, Request $request)
     {
         try {

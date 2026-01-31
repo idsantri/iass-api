@@ -11,6 +11,8 @@ use App\Http\Controllers\Controller;
 class AuthenticateController extends Controller
 {
     /**
+     * Login
+     *
      * Handle an incoming authentication request.
      */
     public function store(LoginRequest $request)
@@ -35,6 +37,8 @@ class AuthenticateController extends Controller
     }
 
     /**
+     * Logout
+     *
      * Destroy an authenticated session.
      */
     public function destroy(Request $request)

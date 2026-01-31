@@ -27,6 +27,8 @@ class MemberController extends Controller
     }
 
     /**
+     * Index
+     *
      * Display a listing of the resource.
      */
     public function index()
@@ -40,6 +42,11 @@ class MemberController extends Controller
         return ResponseSuccess::successFound(['members' => $members]);
     }
 
+    /**
+     * Search
+     *
+     * Search members by name or ID.
+     */
     public function search(Request $request)
     {
         $query = strtolower($request->query('s'));
@@ -52,6 +59,8 @@ class MemberController extends Controller
     }
 
     /**
+     * Store
+     *
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
@@ -66,6 +75,11 @@ class MemberController extends Controller
         }
     }
 
+    /**
+     * Upload Image
+     *
+     * Upload member avatar image.
+     */
     #[Response(
         status: 200,
         description: 'Successful Response',
@@ -114,6 +128,11 @@ class MemberController extends Controller
         }
     }
 
+    /**
+     * Get Image
+     *
+     * Retrieve member avatar image with caching headers.
+     */
     public function getImage(int|string $id, Request $request)
     {
         try {
@@ -169,6 +188,8 @@ class MemberController extends Controller
     }
 
     /**
+     * Show
+     *
      * Display the specified resource.
      */
     public function show(string $id)
@@ -182,6 +203,8 @@ class MemberController extends Controller
     }
 
     /**
+     * Update
+     *
      * Update the specified resource in storage.
      */
     public function update(Request $request, string $id)
@@ -201,6 +224,8 @@ class MemberController extends Controller
     }
 
     /**
+     * Destroy
+     *
      * Remove the specified resource from storage.
      */
     #[Response(
@@ -219,6 +244,11 @@ class MemberController extends Controller
         return ResponseSuccess::successDeleted();
     }
 
+    /**
+     * Export
+     *
+     * Export members data to Excel.
+     */
     public function export(Request $request)
     {
         $filters = $request->query();

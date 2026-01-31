@@ -78,7 +78,10 @@ class ActivityAbsenceController extends Controller
     }
 
     /**
-     * Display a listing of the resource.
+     * Index
+     *
+     * * Display a listing of the resource.
+     * * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function index(Request $request)
     {
@@ -86,7 +89,10 @@ class ActivityAbsenceController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store
+     *
+     * * Store a newly created resource in storage.
+     * * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function store(Request $request)
     {
@@ -94,7 +100,10 @@ class ActivityAbsenceController extends Controller
     }
 
     /**
-     * Update or Create - QR Code Attendance
+     * Set Hadir
+     *
+     * * Update or Create - QR Code Attendance
+     * * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function setHadir(Request $request)
     {
@@ -162,7 +171,13 @@ class ActivityAbsenceController extends Controller
     }
 
     /**
-     * Create bulk absences for active members
+     * Create
+     *
+     * * Create bulk absences for active members
+     * * * Used to create absences before the activity starts
+     * * * Only for Wilayah and Komisariat lingkup
+     * * * Bansus lingkup should use QR code attendance one by one
+     * * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function create(Request $request)
     {
@@ -221,7 +236,11 @@ class ActivityAbsenceController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Show
+     *
+     * * Display the specified resource.
+     * * [wilayah/activities, komisariat/activities, bansus/activities]
+     * * Not used, use absenceByActivity instead
      */
     public function show(string|int $id)
     {
@@ -229,8 +248,10 @@ class ActivityAbsenceController extends Controller
     }
 
     /**
-     * Show all absences for a specific activity,
-     * replacement for index
+     * Index
+     *
+     * Show all absences for a specific activity, including member details
+     * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function absenceByActivity(string|int $activity_id, Request $request)
     {
@@ -255,7 +276,10 @@ class ActivityAbsenceController extends Controller
     }
 
     /**
+     * Index Summary
+     *
      * Show absence summary/report for a specific activity
+     * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function absenceSummaryByActivity(string|int $activity_id, Request $request)
     {
@@ -280,7 +304,11 @@ class ActivityAbsenceController extends Controller
     }
 
     /**
+     * Update
+     *
      * Update the specified resource in storage.
+     * * Set hadir or not hadir for an absence record
+     * * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function update(Request $request, string|int $id)
     {
@@ -316,7 +344,11 @@ class ActivityAbsenceController extends Controller
     }
 
     /**
+     * Destroy
+     *
      * Remove the specified resource from storage.
+     * * Not allowed, use destroyByActivity instead
+     * * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function destroy(string|int $id)
     {
@@ -324,7 +356,10 @@ class ActivityAbsenceController extends Controller
     }
 
     /**
+     * Destroy By Activity
+     *
      * Delete all absences for a specific activity
+     * * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function destroyByActivity(string|int $activity_id, Request $request)
     {

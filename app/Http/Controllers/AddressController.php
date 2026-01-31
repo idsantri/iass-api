@@ -41,6 +41,11 @@ class AddressController extends Controller
         return DB::table($this->table);
     }
 
+    /**
+     * Index
+     *
+     * Display a listing of the resource.
+     */
     public function index(string $wilayah, Request $request)
     {
         $params = $request->query();
@@ -104,6 +109,11 @@ class AddressController extends Controller
         }
     }
 
+    /**
+     * Show
+     *
+     * Display the specified resource.
+     */
     public function show(string $wilayah, string $id)
     {
         $found = $this->model()->find($id);
@@ -143,6 +153,8 @@ class AddressController extends Controller
     }
 
     /**
+     * Store
+     *
      * Store a newly created resource in storage.
      */
     public function store(string $wilayah, Request $request)
@@ -174,6 +186,8 @@ class AddressController extends Controller
     }
 
     /**
+     * Update
+     *
      * Update the specified resource in storage.
      */
     public function update(string $wilayah, string $id, Request $request)
@@ -210,6 +224,8 @@ class AddressController extends Controller
     }
 
     /**
+     * Destroy
+     *
      * Remove the specified resource from storage.
      */
     public function destroy(string $wilayah, string $id)
@@ -226,6 +242,11 @@ class AddressController extends Controller
         return ResponseSuccess::successDeleted("Data $wilayah berhasil dihapus!");
     }
 
+    /**
+     * Search
+     *
+     * @param Request $request
+     */
     public function search(Request $request)
     {
         $provinsi = $request->query('provinsi');
@@ -305,6 +326,11 @@ class AddressController extends Controller
         }
     }
 
+    /**
+     * Kabupaten/Kota
+     *
+     * @param Request $request
+     */
     public function listsKabupatenKota(Request $request)
     {
         $query = $request->query('q');

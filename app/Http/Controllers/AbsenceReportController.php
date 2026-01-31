@@ -8,9 +8,16 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Responses\ResponseFail;
 use App\Http\Responses\ResponseSuccess;
 
+/**
+ * Reports
+ *
+ * Summary of AbsenceReportController
+ */
 class AbsenceReportController extends Controller
 {
     /**
+     * Report by member
+     *
      * Display a listing of the resource.
      */
     public function byMember(Request $request)
@@ -50,6 +57,8 @@ class AbsenceReportController extends Controller
     }
 
     /**
+     * Report by Komisariat
+     *
      * display a listing of the resource.
      */
     public function byKomisariat(Request $request)

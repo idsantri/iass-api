@@ -24,11 +24,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // $middleware->api(prepend: [
         //     \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
         // ]);
-
+    
         $middleware->alias([
             'confirmed' => \App\Http\Middleware\EnsureUserIsConfirmed::class,
             'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
             'force.password.change' => \App\Http\Middleware\ForcePasswordChange::class,
+            'check.lingkup.role' => \App\Http\Middleware\CheckLingkupRole::class,
 
             // spatie
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,

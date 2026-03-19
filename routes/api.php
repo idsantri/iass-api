@@ -15,3 +15,4 @@ require __DIR__ . '/api/activity-notes.php';
 
 require __DIR__ . '/api/bansuses.php';
 
+require __DIR__ . '/api/accounts.php';

@@ -100,7 +100,7 @@ class AccountController extends Controller
         // if ($this->komisariatRoute()) {
         //     $query->where('komisariat', $request->user()->komisariat);
         // }
-        $accounts = $query->get();
+        $accounts = $query->orderBy('id', 'desc')->get();
         return ResponseSuccess::successFound(['accounts' => $accounts]);
     }
 
@@ -147,17 +147,18 @@ class AccountController extends Controller
     #[QueryParameter('lingkup', description: 'Lingkup rekening.', type: 'string', default: 'wilayah', example: 'wilayah', required: true)]
     public function show(string|int $id, Request $request)
     {
-        try {
-            $account = $this->findAccount($id);
+        return ResponseFail::failMethodNotAllowed();
+        // try {
+        //     $account = $this->findAccount($id);
 
-            if ($this->komisariatRoute() && !$this->belongsToKomisariatUser($account, $request->user())) {
-                return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
-            }
+        //     if ($this->komisariatRoute() && !$this->belongsToKomisariatUser($account, $request->user())) {
+        //         return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
+        //     }
 
-            return ResponseSuccess::successFound(['account' => $account]);
-        } catch (Exception $e) {
-            return ResponseFail::exception($e);
-        }
+        //     return ResponseSuccess::successFound(['account' => $account]);
+        // } catch (Exception $e) {
+        //     return ResponseFail::exception($e);
+        // }
     }
 
     /**

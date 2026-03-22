@@ -34,7 +34,7 @@ class Account extends Model
                 str_replace(' ', '-', $model->komisariat ?? '-'),
                 str_replace(' ', '-', $model->nama),
             ];
-            $model->slug = strtolower(implode('#', array_filter($parts)));
+            $model->slug = strtolower(implode('~', array_filter($parts)));
         });
     }
 

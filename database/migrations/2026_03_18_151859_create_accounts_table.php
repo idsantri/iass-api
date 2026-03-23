@@ -19,6 +19,7 @@ return new class extends Migration {
             $table->string('slug', 255);
             // $table->string('slug', 255)->storedAs("LOWER(CONCAT_WS('#', REPLACE(lingkup, ' ', '-'), REPLACE(nama, ' ', '-'), REPLACE(komisariat, ' ', '-')))");
             $table->boolean('private')->default(true);
+            $table->boolean('active')->default(true);
 
             $table->timestamp('created_at')->useCurrent();
             $table->string('created_by', 100)->nullable();

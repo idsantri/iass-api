@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $nama
  * @property string $komisariat
  * @property boolean $private
+ * @property boolean $active
  */
 
 class Account extends Model
@@ -24,6 +25,7 @@ class Account extends Model
     protected $guarded = ['id', 'slug'];
     protected $casts = [
         'private' => 'boolean',
+        'active' => 'boolean',
     ];
 
     protected static function booted(): void
@@ -64,7 +66,8 @@ class Account extends Model
             // 'lingkup' => 'required|string',
             'nama' => 'required|string',
             'komisariat' => 'nullable|string',
-            'private' => 'required|boolean',
+            'private' => 'nullable|boolean',
+            'active' => 'nullable|boolean',
         ];
     }
 }

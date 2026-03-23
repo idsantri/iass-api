@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
  * @property string $keterangan
  * @property string $flag
  * @property int $nominal
+ * @property string|null $atas_nama
  * @property string $catatan
  */
 class CashFlow extends Model
@@ -21,6 +22,10 @@ class CashFlow extends Model
     public $incrementing = true;
     protected $primaryKey = 'id';
     protected $keyType = 'integer';
+    protected $casts = [
+        'id' => 'integer',
+        'nominal' => 'integer',
+    ];
 
     public function account()
     {
@@ -39,6 +44,7 @@ class CashFlow extends Model
             'keterangan' => 'required|string|max:255',
             'flag' => 'required|in:in,out',
             'nominal' => 'required|numeric',
+            'atas_nama' => 'nullable|string|max:255',
             'catatan' => 'nullable|string|max:255',
         ];
     }

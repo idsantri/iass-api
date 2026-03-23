@@ -16,6 +16,7 @@ return new class extends Migration {
             $table->string('keterangan');
             $table->enum('flag', ['in', 'out']);
             $table->bigInteger('nominal', false, true)->nullable(false);
+            $table->string('atas_nama')->nullable();
             $table->string('catatan')->nullable();
 
             $table->timestamp('created_at')->useCurrent();

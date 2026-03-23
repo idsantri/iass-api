@@ -125,6 +125,7 @@ class SetupController extends Controller
             // 'activity_absences_nks_by_members',
             'bansus_statuses_max',
             'bansus_positions_max',
+            'cash_flows_sum',
         ];
 
         foreach ($views as $view) {

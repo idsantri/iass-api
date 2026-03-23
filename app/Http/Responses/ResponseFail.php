@@ -202,6 +202,17 @@ class ResponseFail extends ResponseApi
     }
 
     /**
+     * Summary of failForbidden
+     * @param string|array $message
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public static function failForbidden(string|array $message = 'Anda tidak memiliki akses ke data ini')
+    {
+        return self::fail(message: $message)
+            ->setStatusCode(Response::HTTP_FORBIDDEN);
+    }
+
+    /**
      * Summary of failUnprocessableEntity
      * @param string|array $message
      * @return \Illuminate\Http\JsonResponse

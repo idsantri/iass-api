@@ -31,7 +31,7 @@ return [
 
     'exposed_headers' => [],
 
-    'max_age' => 0,
+    'max_age' => env('FRONT_END_BASE') === 'localhost' ? 0 : 60 * 60 * 24, // 24 hours
 
     'supports_credentials' => true,
 

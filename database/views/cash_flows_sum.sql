@@ -12,13 +12,13 @@ SELECT
             when flag = 'in' then nominal
             ELSE NULL
         END AS INT
-    ) AS pemasukan,
+    ) AS masuk,
     CAST(
         case
             when flag = 'out' then nominal
             ELSE NULL
         END AS INT
-    ) AS pengeluaran,
+    ) AS keluar,
     CAST(
         SUM(
             CASE

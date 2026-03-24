@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Exception;
-use App\Models\Activity;
-use Illuminate\Http\Request;
 use App\Http\Responses\ResponseFail;
 use App\Http\Responses\ResponseSuccess;
+use App\Models\Activity;
+use Dedoc\Scramble\Attributes\QueryParameter;
+use Exception;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Request;
 
 class ActivityController extends Controller
 {
@@ -14,21 +16,19 @@ class ActivityController extends Controller
 
     public function __construct(Request $request)
     {
-        // Deteksi lingkup dari route
-        $routeName = $request->route()->getName() ?? '';
-        switch ($routeName) {
-            case str_starts_with($routeName, 'wilayah.'):
-                $this->lingkup = 'Wilayah';
-                break;
-            case str_starts_with($routeName, 'komisariat.'):
-                $this->lingkup = 'Komisariat';
-                break;
-            case str_starts_with($routeName, 'bansus.'):
-                $this->lingkup = 'Bansus';
-                break;
-            default:
-                throw new Exception("Lingkup tidak dikenali");
+        $lingkup = $request->query('lingkup');
+
+        if (blank($lingkup)) {
+            throw new HttpResponseException(ResponseFail::failValidation("Nilai 'lingkup' tidak boleh kosong."));
         }
+
+        $normalized = ucfirst(strtolower($lingkup));
+
+        if (!\in_array($normalized, ['Komisariat', 'Wilayah', 'Bansus'])) {
+            throw new HttpResponseException(ResponseFail::failValidation("Nilai 'lingkup' tidak valid. Nilai yang diterima: Komisariat, Wilayah, Bansus."));
+        }
+
+        $this->lingkup = $normalized;
         $request->merge(['lingkup' => $this->lingkup]);
     }
 
@@ -85,11 +85,12 @@ class ActivityController extends Controller
      * Index
      *
      * * Display a listing of the resource.
-     * * [wilayah/activities, komisariat/activities, bansus/activities]
+     * * Query parameter [lingkup] (required) in ['wilayah', 'komisariat', 'bansus'].
      *
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
+    #[QueryParameter('lingkup', description: 'Lingkup kegiatan.', type: 'string', default: 'wilayah', example: 'wilayah', required: true)]
     public function index(Request $request)
     {
         $query = $this->getQuery()->where($request->query());
@@ -108,11 +109,12 @@ class ActivityController extends Controller
      * Store
      *
      * * Store a newly created resource in storage.
-     * * [wilayah/activities, komisariat/activities, bansus/activities]
+     * * Query parameter [lingkup] (required) in ['wilayah', 'komisariat', 'bansus'].
      *
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
+    #[QueryParameter('lingkup', description: 'Lingkup kegiatan.', type: 'string', default: 'wilayah', example: 'wilayah', required: true)]
     public function store(Request $request)
     {
         try {
@@ -132,12 +134,13 @@ class ActivityController extends Controller
      * Show
      *
      * * Display the specified resource.
-     * * [wilayah/activities/{activity}, komisariat/activities/{activity}, bansus/activities/{activity}]
+     * * Query parameter [lingkup] (required) in ['wilayah', 'komisariat', 'bansus'].
      *
      * @param string|int $id
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
+    #[QueryParameter('lingkup', description: 'Lingkup kegiatan.', type: 'string', default: 'wilayah', example: 'wilayah', required: true)]
     public function show(string|int $id, Request $request)
     {
         try {
@@ -157,12 +160,13 @@ class ActivityController extends Controller
      * Update
      *
      * * Update the specified resource in storage.
-     * * [wilayah/activities/{activity}, komisariat/activities/{activity}, bansus/activities/{activity}]
+     * * Query parameter [lingkup] (required) in ['wilayah', 'komisariat', 'bansus'].
      *
      * @param Request $request
      * @param string|int $id
      * @return \Illuminate\Http\JsonResponse
      */
+    #[QueryParameter('lingkup', description: 'Lingkup kegiatan.', type: 'string', default: 'wilayah', example: 'wilayah', required: true)]
     public function update(Request $request, string|int $id)
     {
         try {
@@ -190,12 +194,13 @@ class ActivityController extends Controller
      * Destroy
      *
      * * Remove the specified resource from storage.
-     * * [wilayah/activities/{activity}, komisariat/activities/{activity}, bansus/activities/{activity}]
+     * * Query parameter [lingkup] (required) in ['wilayah', 'komisariat', 'bansus'].
      *
      * @param string|int $id
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
+    #[QueryParameter('lingkup', description: 'Lingkup kegiatan.', type: 'string', default: 'wilayah', example: 'wilayah', required: true)]
     public function destroy(string|int $id, Request $request)
     {
         try {

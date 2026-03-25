@@ -12,6 +12,7 @@ use Dedoc\Scramble\Attributes\QueryParameter;
 use Exception;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ActivityNoteController extends Controller
 {
@@ -24,7 +25,7 @@ class ActivityNoteController extends Controller
     ) {
     }
 
-    private function findNote(string|int $id)
+    private function findNote(string|int $id): ActivityNote
     {
         $note = ActivityNote::find($id);
         if (!$note) {
@@ -33,7 +34,7 @@ class ActivityNoteController extends Controller
         return $note;
     }
 
-    private function findActivity(string|int $id)
+    private function findActivity(string|int $id): Activity
     {
         if (!$id) {
             throw new HttpResponseException(ResponseFail::failValidation('Parameter activity_id diperlukan'));
@@ -62,16 +63,25 @@ class ActivityNoteController extends Controller
         return strtolower($activity->komisariat) === strtolower($user->komisariat);
     }
 
-    private function accessRead(Activity $activity, User $user)
+    private function accessRead(Activity $activity, User $user): void
     {
         $lingkup = $this->getLingkup($activity);
+
         if ($lingkup === 'Wilayah') {
-        } else {
-            if (!$this->hasRole($activity, $user)) {
-                throw new HttpResponseException(ResponseFail::failForbidden('Akses tidak sesuai dengan lingkup kegiatan'));
-            } else if (!$this->matchKomisariat($activity, $user)) {
-                throw new HttpResponseException(ResponseFail::failForbidden('Komisariat tidak sesuai'));
-            }
+            // Semua user dengan role wilayah bisa akses
+            return;
+        }
+
+        if (!$this->hasRole($activity, $user)) {
+            throw new HttpResponseException(
+                ResponseFail::failForbidden('Akses tidak sesuai dengan lingkup kegiatan')
+            );
+        }
+
+        if (!$this->matchKomisariat($activity, $user)) {
+            throw new HttpResponseException(
+                ResponseFail::failForbidden('Komisariat tidak sesuai')
+            );
         }
     }
 
@@ -143,14 +153,11 @@ class ActivityNoteController extends Controller
         $note = $this->findNote($id);
         $activity = $this->findActivity($note->activity_id);
         $this->accessRead($activity, $user);
-        try {
-            return ResponseSuccess::successFound([
-                'note' => $note,
-                'activity' => $activity
-            ]);
-        } catch (Exception $e) {
-            return ResponseFail::exception($e);
-        }
+
+        return ResponseSuccess::successFound([
+            'note' => $note,
+            'activity' => $activity
+        ]);
     }
 
     /**
@@ -169,6 +176,7 @@ class ActivityNoteController extends Controller
             $note->update($validated);
             return ResponseSuccess::successUpdated(['note' => $note]);
         } catch (Exception $e) {
+            Log::error('Failed to update note', ['note_id' => $id, 'error' => $e->getMessage()]);
             return ResponseFail::exception($e);
         }
     }

@@ -2,74 +2,89 @@
 
 namespace App\Http\Controllers;
 
-use Exception;
-use Illuminate\Http\Request;
 use App\Http\Responses\ResponseFail;
 use App\Http\Responses\ResponseSuccess;
 use App\Models\Activity;
 use App\Models\ActivityNote;
+use App\Models\User;
+use Dedoc\Scramble\Attributes\PathParameter;
+use Dedoc\Scramble\Attributes\QueryParameter;
+use Exception;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Request;
 
 class ActivityNoteController extends Controller
 {
-    private string $lingkup;
-
-    public function __construct(Request $request)
-    {
-        // Deteksi lingkup dari route name (konsisten dengan ActivityController)
-        $routeName = $request->route()->getName() ?? '';
-        switch ($routeName) {
-            case str_starts_with($routeName, 'wilayah.'):
-                $this->lingkup = 'Wilayah';
-                break;
-            case str_starts_with($routeName, 'komisariat.'):
-                $this->lingkup = 'Komisariat';
-                break;
-            case str_starts_with($routeName, 'bansus.'):
-                $this->lingkup = 'Bansus';
-                break;
-            default:
-                throw new Exception("Lingkup tidak dikenali");
-        }
-    }
-
-    private function komisariatRoute(): bool
-    {
-        return $this->lingkup === 'Komisariat';
-    }
-
-    private function bansusRoute(): bool
-    {
-        return $this->lingkup === 'Bansus';
-    }
-
-
-    private function belongsToKomisariatUser(Activity $activity, $user): bool
-    {
-        return strtolower($activity->komisariat) === strtolower($user->komisariat);
-    }
-
-    private function belongsToBansus(Activity $activity, $user): bool
-    {
-        return $activity->lingkup === 'Bansus' && $user->hasRole('Bansus');
+    public function __construct(
+        private array $roleMap = [
+            'Wilayah' => 'Pengurus Wilayah',
+            'Komisariat' => 'Pengurus Komisariat',
+            'Bansus' => 'Bansus',
+        ]
+    ) {
     }
 
     private function findNote(string|int $id)
     {
         $note = ActivityNote::find($id);
         if (!$note) {
-            throw new Exception('Tidak ada catatan ditemukan');
+            throw new HttpResponseException(ResponseFail::failNotFound("Catatan kegiatan tidak ditemukan."));
         }
         return $note;
     }
 
-    private function validateActivityAccess(Activity $activity, $user): void
+    private function findActivity(string|int $id)
     {
-        if ($this->komisariatRoute() && !$this->belongsToKomisariatUser($activity, $user)) {
-            throw new Exception('Komisariat tidak sesuai');
+        if (!$id) {
+            throw new HttpResponseException(ResponseFail::failValidation('Parameter activity_id diperlukan'));
         }
 
-        if ($this->bansusRoute() && !$this->belongsToBansus($activity, $user)) {
-            throw new Exception('Akses bansus!', 403);
+        $activity = Activity::find($id);
+        if (!$activity) {
+            throw new HttpResponseException(ResponseFail::failNotFound("Tidak ada kegiatan ditemukan"));
+        }
+        return $activity;
+    }
+
+    private function getLingkup(Activity $activity): string
+    {
+        return ucfirst(strtolower($activity->lingkup));
+    }
+
+    private function hasRole(Activity $activity, User $user): bool
+    {
+        $lingkup = $this->getLingkup($activity);
+        return $user->hasRole($this->roleMap[$lingkup]);
+    }
+
+    private function matchKomisariat(Activity $activity, User $user): bool
+    {
+        return strtolower($activity->komisariat) === strtolower($user->komisariat);
+    }
+
+    private function accessRead(Activity $activity, User $user)
+    {
+        $lingkup = $this->getLingkup($activity);
+        if ($lingkup === 'Wilayah') {
+        } else {
+            if (!$this->hasRole($activity, $user)) {
+                throw new HttpResponseException(ResponseFail::failForbidden('Akses tidak sesuai dengan lingkup kegiatan'));
+            } else if (!$this->matchKomisariat($activity, $user)) {
+                throw new HttpResponseException(ResponseFail::failForbidden('Komisariat tidak sesuai'));
+            }
+        }
+    }
+
+    private function accessWrite(Activity $activity, User $user)
+    {
+        if (!$this->hasRole($activity, $user)) {
+            throw new HttpResponseException(ResponseFail::failForbidden('Akses tidak sesuai dengan lingkup kegiatan'));
+        }
+        if (strtolower($activity->lingkup) === 'komisariat' && !$this->matchKomisariat($activity, $user)) {
+            throw new HttpResponseException(ResponseFail::failForbidden('Komisariat tidak sesuai'));
+        }
+        if ($activity->locked) {
+            throw new HttpResponseException(ResponseFail::failUnauthorized("Kegiatan sudah terkunci"));
         }
     }
 
@@ -77,34 +92,17 @@ class ActivityNoteController extends Controller
      * Index
      *
      * * Display a listing of the resource.
-     * * [wilayah/activities, komisariat/activities, bansus/activities]
      */
+    #[QueryParameter('activity_id', description: 'id kegiatan.', type: 'int|string', default: '', example: 1, required: true)]
     public function index(Request $request)
     {
-        $params = array_filter($request->query());
-
-        if (!$params) {
-            return ResponseFail::failUnprocessableEntity('Parameter diperlukan');
-        }
-
-        if (!isset($params['activity_id'])) {
-            return ResponseFail::failUnprocessableEntity('Parameter kegiatan diperlukan');
-        }
-
-        $activity = Activity::where('id', $params['activity_id'])->first();
-
-        if (!$activity) {
-            return ResponseFail::failNotFound('Kegiatan tidak ditemukan');
-        }
-
-        try {
-            $this->validateActivityAccess($activity, $request->user());
-        } catch (Exception $e) {
-            return ResponseFail::failUnauthorized($e->getMessage());
-        }
+        $user = $request->user();
+        $activityId = $request->query('activity_id');
+        $activity = $this->findActivity($activityId);
+        $this->accessRead($activity, $user);
 
         $notes = ActivityNote::query()
-            ->where($params)
+            ->where('activity_id', $activity->id)
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -118,27 +116,15 @@ class ActivityNoteController extends Controller
      * Store
      *
      * * Store a newly created resource in storage.
-     * * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function store(Request $request)
     {
+        $user = $request->user();
+        $validated = $request->validate(ActivityNote::rules());
+        $activity = $this->findActivity($validated['activity_id']);
+        $this->accessWrite($activity, $user);
         try {
-            $validated = $request->validate(ActivityNote::rules());
-
-            $activity = Activity::find($validated['activity_id']);
-
-            if (!$activity) {
-                return ResponseFail::failNotFound('Kegiatan tidak ditemukan');
-            }
-
-            if ($activity->locked) {
-                return ResponseFail::failUnauthorized("Kegiatan sudah terkunci");
-            }
-
-            $this->validateActivityAccess($activity, $request->user());
-
             $note = ActivityNote::create($validated);
-
             return ResponseSuccess::successCreated(['note' => $note]);
         } catch (Exception $e) {
             return ResponseFail::exception($e);
@@ -149,20 +135,15 @@ class ActivityNoteController extends Controller
      * Show
      *
      * * Display the specified resource.
-     * * [wilayah/activities, komisariat/activities, bansus/activities]
      */
+    #[PathParameter('id', description: 'id catatan kegiatan.', type: 'int|string', default: '', example: 1, required: true)]
     public function show(string|int $id, Request $request)
     {
+        $user = $request->user();
+        $note = $this->findNote($id);
+        $activity = $this->findActivity($note->activity_id);
+        $this->accessRead($activity, $user);
         try {
-            $note = $this->findNote($id);
-            $activity = Activity::find($note->activity_id);
-
-            if (!$activity) {
-                return ResponseFail::failNotFound('Kegiatan tidak ditemukan');
-            }
-
-            $this->validateActivityAccess($activity, $request->user());
-
             return ResponseSuccess::successFound([
                 'note' => $note,
                 'activity' => $activity
@@ -176,28 +157,16 @@ class ActivityNoteController extends Controller
      * Update
      *
      * * Update the specified resource in storage.
-     * * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function update(Request $request, string|int $id)
     {
+        $user = $request->user();
+        $note = $this->findNote($id);
+        $activity = $this->findActivity($note->activity_id);
+        $this->accessWrite($activity, $user);
         try {
-            $note = $this->findNote($id);
             $validated = $request->validate(ActivityNote::rules());
-
-            $activity = Activity::find($note->activity_id);
-
-            if (!$activity) {
-                return ResponseFail::failNotFound('Kegiatan tidak ditemukan');
-            }
-
-            if ($activity->locked) {
-                return ResponseFail::failUnauthorized("Kegiatan sudah terkunci");
-            }
-
-            $this->validateActivityAccess($activity, $request->user());
-
             $note->update($validated);
-
             return ResponseSuccess::successUpdated(['note' => $note]);
         } catch (Exception $e) {
             return ResponseFail::exception($e);
@@ -208,27 +177,15 @@ class ActivityNoteController extends Controller
      * Destroy
      *
      * Remove the specified resource from storage.
-     * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function destroy(string|int $id, Request $request)
     {
+        $user = $request->user();
+        $note = $this->findNote($id);
+        $activity = $this->findActivity($note->activity_id);
+        $this->accessWrite($activity, $user);
         try {
-            $note = $this->findNote($id);
-
-            $activity = Activity::find($note->activity_id);
-
-            if (!$activity) {
-                return ResponseFail::failNotFound('Kegiatan tidak ditemukan');
-            }
-
-            if ($activity->locked) {
-                return ResponseFail::failUnauthorized("Kegiatan sudah terkunci");
-            }
-
-            $this->validateActivityAccess($activity, $request->user());
-
             $note->delete();
-
             return ResponseSuccess::successDeleted();
         } catch (Exception $e) {
             return ResponseFail::exception($e);

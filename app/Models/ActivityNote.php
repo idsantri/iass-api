@@ -3,6 +3,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+/**
+ * @property int $id
+ * @property int $activity_id
+ */
 
 class ActivityNote extends Model
 {

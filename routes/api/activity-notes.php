@@ -3,35 +3,12 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ActivityNoteController;
 
-function noteRoutes($role)
-{
-    Route::get('', [ActivityNoteController::class, 'index'])->name('index');
-    Route::post('', [ActivityNoteController::class, 'store'])->name('store')
-        ->middleware(["role:$role"]);
-    Route::get('{note}', [ActivityNoteController::class, 'show'])->name('show');
-    Route::put('{note}', [ActivityNoteController::class, 'update'])->name('update')
-        ->middleware(["role:$role"]);
-    Route::delete('{note}', [ActivityNoteController::class, 'destroy'])->name('destroy')
-        ->middleware(["role:$role"]);
-}
-
-Route::prefix('wilayah/notes')
-    ->name('wilayah.notes.') // 👈 Route name untuk identifikasi
+Route::prefix('notes')->name('activity_notes.')
     ->middleware(['auth:sanctum', 'force.password.change'])
     ->group(function () {
-        noteRoutes('Pengurus Wilayah');
-    });
-
-Route::prefix('komisariat/notes')
-    ->name('komisariat.notes.') // 👈 Route name untuk identifikasi
-    ->middleware(['auth:sanctum', 'force.password.change'])
-    ->group(function () {
-        noteRoutes('Pengurus Komisariat');
-    });
-
-Route::prefix('bansus/notes')
-    ->name('bansus.notes.') // 👈 Route name untuk identifikasi
-    ->middleware(['auth:sanctum', 'force.password.change'])
-    ->group(function () {
-        noteRoutes('Bansus');
+        Route::get('', [ActivityNoteController::class, 'index'])->name('index');
+        Route::post('', [ActivityNoteController::class, 'store'])->name('store');
+        Route::get('{id}', [ActivityNoteController::class, 'show'])->name('show');
+        Route::put('{id}', [ActivityNoteController::class, 'update'])->name('update');
+        Route::delete('{id}', [ActivityNoteController::class, 'destroy'])->name('destroy');
     });

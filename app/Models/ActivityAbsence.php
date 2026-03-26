@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Model;
+use App\Policies\AbsencePolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Summary of ActivityAbsence
@@ -15,6 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $keterangan
  */
 
+#[UsePolicy(AbsencePolicy::class)]
 class ActivityAbsence extends Model
 {
     use HideFieldsTrait, UserByTrait;

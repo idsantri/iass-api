@@ -6,28 +6,17 @@ use App\Http\Responses\ResponseFail;
 use App\Http\Responses\ResponseSuccess;
 use App\Models\Activity;
 use App\Models\ActivityAbsence;
-use App\Models\Bansus;
 use App\Models\Member;
 use App\Models\Status;
-use App\Models\User;
 use Dedoc\Scramble\Attributes\QueryParameter;
 use Exception;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 
 class ActivityAbsenceController extends Controller
 {
-
-    public function __construct(
-        private array $roleMap = [
-            'Wilayah' => 'Pengurus Wilayah',
-            'Komisariat' => 'Pengurus Komisariat',
-            'Bansus' => 'Bansus',
-        ]
-    ) {
-    }
-
     private function findActivity(string|int $id): Activity
     {
         if (!$id) {
@@ -55,104 +44,25 @@ class ActivityAbsenceController extends Controller
         return ucfirst(strtolower($activity->lingkup));
     }
 
-    private function hasRole(Activity $activity, User $user): bool
-    {
-        $lingkup = $this->getLingkup($activity);
-        return $user->hasRole($this->roleMap[$lingkup]);
-    }
-
-    private function matchKomisariat(Activity $activity, User $user): bool
-    {
-        return strtolower($activity->komisariat) === strtolower($user->komisariat);
-    }
-
-    private function accessRead(Activity $activity, User $user): void
-    {
-        $lingkup = $this->getLingkup($activity);
-
-        if ($lingkup === 'Wilayah') {
-            // all user can access
-            return;
-        }
-
-        if (!$this->hasRole($activity, $user)) {
-            throw new HttpResponseException(
-                ResponseFail::failForbidden('Akses tidak sesuai dengan lingkup kegiatan')
-            );
-        }
-
-        if (!$this->matchKomisariat($activity, $user)) {
-            throw new HttpResponseException(
-                ResponseFail::failForbidden('Komisariat tidak sesuai')
-            );
-        }
-    }
-
-    private function accessWrite(Activity $activity, User $user)
-    {
-        // if activity is locked, cannot write
-        if ($activity->locked) {
-            throw new HttpResponseException(ResponseFail::failUnauthorized("Kegiatan sudah terkunci"));
-        }
-
-        // lingkup activity must match with user role 
-        if (!$this->hasRole($activity, $user)) {
-            throw new HttpResponseException(ResponseFail::failForbidden('Akses tidak sesuai dengan lingkup kegiatan'));
-        }
-
-        // if lingkup is komisariat, user komisariat must match with activity komisariat
-        if (strtolower($activity->lingkup) === 'komisariat' && !$this->matchKomisariat($activity, $user)) {
-            throw new HttpResponseException(ResponseFail::failForbidden('Komisariat tidak sesuai'));
-        }
-    }
-
     /**
-     * Summary of accessUpdate
-     * 
-     * * lingkup wilayah: wilayah role & komisariat role
-     * * lingkup komisariat: komisariat role & same komisariat
-     * * lingkup bansus: bansus role & member must be bansus
-     * @param Activity $activity
-     * @param User $user
-     * @param Member $member
-     * @throws HttpResponseException
-     * @return void
+     * Jembatan antara Laravel Gate dan ResponseFail bawaan sistem.
      */
-    private function accessUpdate(Activity $activity, User $user, Member $member): void
+    private function authorizePolicy(string $action, mixed ...$args): void
     {
-        if ($activity->locked) {
-            throw new HttpResponseException(ResponseFail::failUnauthorized("Kegiatan sudah terkunci"));
-        }
+        $response = Gate::inspect($action, [ActivityAbsence::class, ...$args]);
 
-        $lingkup = $this->getLingkup($activity);
-        switch ($lingkup) {
-            case 'Wilayah':
-                if (!$user->hasRole('Pengurus Wilayah') && !$user->hasRole('Pengurus Komisariat')) {
-                    throw new HttpResponseException(ResponseFail::failForbidden('Akses tidak sesuai dengan lingkup kegiatan'));
-                }
-                break;
-
-            case 'Komisariat':
-                if (!$user->hasRole('Pengurus Komisariat') || !$this->matchKomisariat($activity, $user)) {
-                    throw new HttpResponseException(ResponseFail::failForbidden('Akses tidak sesuai dengan lingkup kegiatan atau komisariat tidak sesuai'));
-                }
-                break;
-
-            case 'Bansus':
-                if (!$user->hasRole('Bansus')) {
-                    throw new HttpResponseException(ResponseFail::failForbidden('Akses tidak sesuai dengan lingkup kegiatan'));
-                }
-                $exists = Bansus::where('member_id', $member->id)->first();
-                if (!$exists) {
-                    throw new HttpResponseException(ResponseFail::failForbidden('Hanya anggota Bansus yang dapat melakukan absensi pada kegiatan lingkup Bansus'));
-                }
-                break;
-
-            default:
-                // handle undefined lingkup
-                throw new HttpResponseException(ResponseFail::failForbidden('Lingkup kegiatan tidak dikenal'));
+        if ($response->denied()) {
+            // Jika policy mengembalikan 401, lempar Unauthorized. Jika tidak, lempar Forbidden.
+            if ($response->code() === 401) {
+                throw new HttpResponseException(ResponseFail::failUnauthorized($response->message()));
+            }
+            throw new HttpResponseException(ResponseFail::failForbidden($response->message()));
         }
     }
+
+    // --------------------------------------
+    // CRUD functions/ public endpoints 
+    // --------------------------------------
 
     /**
      * Index
@@ -162,10 +72,10 @@ class ActivityAbsenceController extends Controller
     #[QueryParameter('activity_id', description: 'id kegiatan.', type: 'int|string', default: '', example: 1, required: true)]
     public function index(Request $request)
     {
-        $user = $request->user();
         $activityId = $request->query('activity_id');
         $activity = $this->findActivity($activityId);
-        $this->accessRead($activity, $user);
+
+        $this->authorizePolicy('view', $activity);
 
         $absences = ActivityAbsence::AbsenceByActivityId($activity->id)->get();
 
@@ -190,9 +100,8 @@ class ActivityAbsenceController extends Controller
      *
      * * Update or Create - QR Code Attendance
      */
-    public function setHadir(Request $request)
+    public function markAsHadir(Request $request)
     {
-        $user = $request->user();
         $validated = $request->validate([
             'activity_id' => 'required',
             'member_id' => 'required',
@@ -200,7 +109,8 @@ class ActivityAbsenceController extends Controller
 
         $activity = $this->findActivity($validated['activity_id']);
         $member = $this->findMember($validated['member_id']);
-        $this->accessUpdate($activity, $user, $member);
+
+        $this->authorizePolicy('update', $activity, $member);
 
         // create or update to hadir
         try {
@@ -216,17 +126,14 @@ class ActivityAbsenceController extends Controller
                         ['absence' => $absence],
                         "Salam $member->nama. Data Anda sudah tercatat ($activity->nama — $activity->komisariat)",
                     );
-
                 } else {
                     // update to hadir
                     $absence->update(['hadir_at' => Carbon::now('UTC')]);
                 }
-
             } else {
                 // does not exists, create new
                 $absence = ActivityAbsence::create($validated + ['hadir_at' => Carbon::now('UTC')]);
             }
-
 
             $absence->member_nama = $member->nama;
             $absence->activity_komisariat = $activity->komisariat;
@@ -248,9 +155,8 @@ class ActivityAbsenceController extends Controller
      * * * Only for Wilayah and Komisariat lingkup
      * * * Bansus lingkup should use QR code attendance one by one
      */
-    public function create(Request $request)
+    public function createBulk(Request $request)
     {
-        $user = $request->user();
         $validated = $request->validate([
             'activity_id' => 'required',
         ]);
@@ -262,7 +168,7 @@ class ActivityAbsenceController extends Controller
             return ResponseFail::failUnprocessableEntity('Silakan input kehadiran via scan QR Code');
         }
 
-        $this->accessWrite($activity, $user);
+        $this->authorizePolicy('create', $activity);
 
         // Wilayah & Komisariat: 
         // create bulk absences for all active members in the same komisariat (for komisariat lingkup) 
@@ -273,7 +179,6 @@ class ActivityAbsenceController extends Controller
                 ->select('member_id');
 
             // Filter by komisariat untuk lingkup Komisariat
-            $lingkup = $this->getLingkup($activity);
             if ($lingkup === 'Komisariat') {
                 $query->where('members.komisariat', $activity->komisariat);
             }
@@ -285,7 +190,9 @@ class ActivityAbsenceController extends Controller
                 return (array) $item;
             });
 
-            ActivityAbsence::query()->insertOrIgnore($data->toArray());
+            $data->chunk(500)->each(function ($chunk) {
+                ActivityAbsence::query()->insertOrIgnore($chunk->toArray());
+            });
             $report = ActivityAbsence::reportByActivityId($validated['activity_id']);
 
             return ResponseSuccess::successCreated(
@@ -312,7 +219,6 @@ class ActivityAbsenceController extends Controller
      * Summary
      *
      * Show absence summary/report for a specific activity
-     * [wilayah/activities, komisariat/activities, bansus/activities]
      */
     public function summaries(Request $request)
     {
@@ -321,9 +227,9 @@ class ActivityAbsenceController extends Controller
             return ResponseFail::failValidation('Parameter activity_id diperlukan');
         }
 
-        $user = $request->user();
         $activity = $this->findActivity($activity_id);
-        $this->accessRead($activity, $user);
+
+        $this->authorizePolicy('view', $activity);
 
         try {
             $report = ActivityAbsence::reportByActivityId($activity_id);
@@ -341,7 +247,6 @@ class ActivityAbsenceController extends Controller
      */
     public function update(Request $request, string|int $id)
     {
-        $user = $request->user();
         try {
             $validated = $request->validate([
                 'hadir' => 'required|boolean'
@@ -354,8 +259,7 @@ class ActivityAbsenceController extends Controller
             $absence = ActivityAbsence::findOrFail($id);
             $activity = $this->findActivity($absence->activity_id);
 
-            // validate access
-            $this->accessUpdate($activity, $user, $this->findMember($absence->member_id));
+            $this->authorizePolicy('update', $activity, $this->findMember($absence->member_id));
 
             // validate if lingkup is bansus, only hadir can be updated, not batal hadir
             if ($this->getLingkup($activity) === 'Bansus' && !$validated['hadir']) {
@@ -390,18 +294,12 @@ class ActivityAbsenceController extends Controller
     #[QueryParameter('activity_id', description: 'id kegiatan.', type: 'int|string', default: '', example: 1, required: true)]
     public function destroyAll(Request $request)
     {
-        $user = $request->user();
         $validated = $request->validate([
             'activity_id' => 'required',
         ]);
         $activity = $this->findActivity($validated['activity_id']);
 
-        $this->accessWrite($activity, $user);
-
-        // only Admin can delete absences for Wilayah activities
-        if (strtolower($activity->lingkup) == 'wilayah' && !$user->hasRole('Admin')) {
-            return ResponseFail::failUnauthorized("Hanya Admin yang dapat menghapus data absen pada kegiatan lingkup Wilayah");
-        }
+        $this->authorizePolicy('delete', $activity);
 
         try {
             ActivityAbsence::where('activity_id', $activity->id)->delete();

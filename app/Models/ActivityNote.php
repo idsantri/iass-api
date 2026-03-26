@@ -21,7 +21,7 @@ class ActivityNote extends Model
     public static function rules()
     {
         return [
-            'activity_id' => 'required|exists:activities,id',
+            'activity_id' => 'required',
             'title' => 'required|string',
             'content' => 'required|string',
         ];

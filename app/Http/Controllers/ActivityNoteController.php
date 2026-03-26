@@ -68,7 +68,7 @@ class ActivityNoteController extends Controller
         $lingkup = $this->getLingkup($activity);
 
         if ($lingkup === 'Wilayah') {
-            // Semua user dengan role wilayah bisa akses
+            // all user can access
             return;
         }
 

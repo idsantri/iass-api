@@ -6,11 +6,12 @@ use App\Models\Activity;
 use App\Models\Bansus;
 use App\Models\Member;
 use App\Models\User;
+use App\Policies\ConstantTrait;
 use Illuminate\Auth\Access\Response;
 
 /**
  * Summary of AbsencePolicy
- * 
+ *
  * @note Do not forget to REGISTER this policy in Model or Service
  * @see \App\Models\ActivityAbsence
  */

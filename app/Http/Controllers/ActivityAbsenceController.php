@@ -46,6 +46,10 @@ class ActivityAbsenceController extends Controller
 
     /**
      * Jembatan antara Laravel Gate dan ResponseFail bawaan sistem.
+     *
+     * NOTE: jangan pakai inspect, pada block try-catch
+     * block try-catch gunakan
+     * Gate::authorize('update', [ActivityAbsence::class, $activity, $member]);
      */
     private function authorizePolicy(string $action, mixed ...$args): void
     {
@@ -57,7 +61,7 @@ class ActivityAbsenceController extends Controller
     }
 
     // --------------------------------------
-    // CRUD functions/ public endpoints 
+    // CRUD functions/ public endpoints
     // --------------------------------------
 
     /**
@@ -166,8 +170,8 @@ class ActivityAbsenceController extends Controller
 
         $this->authorizePolicy('create', $activity);
 
-        // Wilayah & Komisariat: 
-        // create bulk absences for all active members in the same komisariat (for komisariat lingkup) 
+        // Wilayah & Komisariat:
+        // create bulk absences for all active members in the same komisariat (for komisariat lingkup)
         // create bulk absences for all active members (for wilayah lingkup)
         try {
             $query = Status::getAktif()
@@ -254,8 +258,10 @@ class ActivityAbsenceController extends Controller
 
             $absence = ActivityAbsence::findOrFail($id);
             $activity = $this->findActivity($absence->activity_id);
+            $member = $this->findMember($absence->member_id);
 
-            $this->authorizePolicy('update', $activity, $this->findMember($absence->member_id));
+            // $this->authorizePolicy('update', $activity, $member);  // doesn't work in try-catch
+            Gate::authorize('update', [ActivityAbsence::class, $activity, $member]);
 
             // validate if lingkup is bansus, only hadir can be updated, not batal hadir
             if ($this->getLingkup($activity) === 'Bansus' && !$validated['hadir']) {

@@ -16,7 +16,7 @@ use Illuminate\Auth\Access\Response;
  */
 class AbsencePolicy
 {
-    use RoleTrait;
+    use ConstantTrait;
 
     private function getLingkup(Activity $activity): string
     {
@@ -43,11 +43,11 @@ class AbsencePolicy
         }
 
         if (!$this->hasRole($activity, $user)) {
-            return Response::deny('Akses tidak sesuai dengan lingkup kegiatan', 403);
+            return Response::deny(self::ERROR_ROLE);
         }
 
         if (!$this->sameKomisariat($activity, $user)) {
-            return Response::deny('Komisariat tidak sesuai', 403);
+            return Response::deny(self::ERROR_KOMISARIAT);
         }
 
         return Response::allow();
@@ -56,16 +56,15 @@ class AbsencePolicy
     public function create(User $user, Activity $activity): Response
     {
         if ($activity->locked) {
-            // Menggunakan kode 401 agar Controller men-trigger failUnauthorized
-            return Response::deny('Kegiatan sudah terkunci', 401);
+            return Response::deny(self::ERROR_LOCKED);
         }
 
         if (!$this->hasRole($activity, $user)) {
-            return Response::deny('Akses tidak sesuai dengan lingkup kegiatan', 403);
+            return Response::deny(self::ERROR_ROLE);
         }
 
         if (strtolower($activity->lingkup) === 'komisariat' && !$this->sameKomisariat($activity, $user)) {
-            return Response::deny('Komisariat tidak sesuai', 403);
+            return Response::deny(self::ERROR_KOMISARIAT);
         }
 
         return Response::allow();
@@ -74,35 +73,38 @@ class AbsencePolicy
     public function update(User $user, Activity $activity, Member $member): Response
     {
         if ($activity->locked) {
-            return Response::deny('Kegiatan sudah terkunci', 401);
+            return Response::deny(self::ERROR_LOCKED);
         }
 
         $lingkup = $this->getLingkup($activity);
         switch ($lingkup) {
             case 'Wilayah':
                 if (!$user->hasRole(self::ROLE_WILAYAH) && !$user->hasRole(self::ROLE_KOMISARIAT)) {
-                    return Response::deny('Akses tidak sesuai dengan lingkup kegiatan', 403);
+                    return Response::deny(self::ERROR_ROLE_WILAYAH);
                 }
                 break;
 
             case 'Komisariat':
-                if (!$user->hasRole(self::ROLE_KOMISARIAT) || !$this->sameKomisariat($activity, $user)) {
-                    return Response::deny('Akses tidak sesuai dengan lingkup kegiatan atau komisariat tidak sesuai', 403);
+                if (!$user->hasRole(self::ROLE_KOMISARIAT)) {
+                    return Response::deny(self::ERROR_ROLE_KOMISARIAT);
+                }
+                if (!$this->sameKomisariat($activity, $user)) {
+                    return Response::deny(self::ERROR_KOMISARIAT);
                 }
                 break;
 
             case 'Bansus':
                 if (!$user->hasRole(self::ROLE_BANSUS)) {
-                    return Response::deny('Akses tidak sesuai dengan lingkup kegiatan', 403);
+                    return Response::deny(self::ERROR_ROLE_BANSUS);
                 }
                 $exists = Bansus::where('member_id', $member->id)->exists();
                 if (!$exists) {
-                    return Response::deny('Hanya anggota Bansus yang dapat melakukan absensi pada kegiatan lingkup Bansus', 403);
+                    return Response::deny(self::ERROR_NOT_BANSUS);
                 }
                 break;
 
             default:
-                return Response::deny('Lingkup kegiatan tidak dikenal', 403);
+                return Response::deny(self::ERROR_UNKNOWN_SCOPE);
         }
 
         return Response::allow();
@@ -110,7 +112,7 @@ class AbsencePolicy
 
     public function delete(User $user, Activity $activity): Response
     {
-        // Panggil pengecekan create() terlebih dahulu (menggantikan accessWrite)
+        // Panggil pengecekan create() terlebih dahulu
         $createAccess = $this->create($user, $activity);
         if ($createAccess->denied()) {
             return $createAccess;
@@ -118,7 +120,7 @@ class AbsencePolicy
 
         // Hanya Admin yang dapat menghapus data pada lingkup Wilayah
         if (strtolower($activity->lingkup) == 'wilayah' && !$user->hasRole('Admin')) {
-            return Response::deny('Hanya Admin yang dapat menghapus data absen pada kegiatan lingkup Wilayah', 401);
+            return Response::deny(self::ERROR_DELETE_WILAYAH);
         }
 
         return Response::allow();

@@ -52,10 +52,6 @@ class ActivityAbsenceController extends Controller
         $response = Gate::inspect($action, [ActivityAbsence::class, ...$args]);
 
         if ($response->denied()) {
-            // Jika policy mengembalikan 401, lempar Unauthorized. Jika tidak, lempar Forbidden.
-            if ($response->code() === 401) {
-                throw new HttpResponseException(ResponseFail::failUnauthorized($response->message()));
-            }
             throw new HttpResponseException(ResponseFail::failForbidden($response->message()));
         }
     }

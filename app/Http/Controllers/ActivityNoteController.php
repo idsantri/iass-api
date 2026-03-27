@@ -6,24 +6,15 @@ use App\Http\Responses\ResponseFail;
 use App\Http\Responses\ResponseSuccess;
 use App\Models\Activity;
 use App\Models\ActivityNote;
-use App\Models\User;
 use Dedoc\Scramble\Attributes\PathParameter;
 use Dedoc\Scramble\Attributes\QueryParameter;
 use Exception;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Gate;
 
 class ActivityNoteController extends Controller
 {
-    public function __construct(
-        private array $roleMap = [
-            'Wilayah' => 'Pengurus Wilayah',
-            'Komisariat' => 'Pengurus Komisariat',
-            'Bansus' => 'Bansus',
-        ]
-    ) {
-    }
 
     private function findNote(string|int $id): ActivityNote
     {
@@ -47,55 +38,34 @@ class ActivityNoteController extends Controller
         return $activity;
     }
 
-    private function getLingkup(Activity $activity): string
+    /**
+     * Summary of authorizePolicy
+     * 
+     * use without try-catch block
+     * @param string $action
+     * @param mixed[] $args
+     * @return void
+     */
+    private function authorizePolicy(string $action, mixed ...$args): void
     {
-        return ucfirst(strtolower($activity->lingkup));
-    }
+        $response = Gate::inspect($action, [ActivityNote::class, ...$args]);
 
-    private function hasRole(Activity $activity, User $user): bool
-    {
-        $lingkup = $this->getLingkup($activity);
-        return $user->hasRole($this->roleMap[$lingkup]);
-    }
-
-    private function matchKomisariat(Activity $activity, User $user): bool
-    {
-        return strtolower($activity->komisariat) === strtolower($user->komisariat);
-    }
-
-    private function accessRead(Activity $activity, User $user): void
-    {
-        $lingkup = $this->getLingkup($activity);
-
-        if ($lingkup === 'Wilayah') {
-            // all user can access
-            return;
-        }
-
-        if (!$this->hasRole($activity, $user)) {
-            throw new HttpResponseException(
-                ResponseFail::failForbidden('Akses tidak sesuai dengan lingkup kegiatan')
-            );
-        }
-
-        if (!$this->matchKomisariat($activity, $user)) {
-            throw new HttpResponseException(
-                ResponseFail::failForbidden('Komisariat tidak sesuai')
-            );
+        if ($response->denied()) {
+            throw new HttpResponseException(ResponseFail::failForbidden($response->message()));
         }
     }
 
-    private function accessWrite(Activity $activity, User $user)
+    /**
+     * Summary of tryAuthorizePolicy
+     * 
+     * use in try-catch block
+     * @param string $action
+     * @param mixed[] $args
+     * @return void
+     */
+    private function tryAuthorizePolicy(string $action, mixed ...$args)
     {
-        if (!$this->hasRole($activity, $user)) {
-            throw new HttpResponseException(ResponseFail::failForbidden('Akses tidak sesuai dengan lingkup kegiatan'));
-        }
-        if (strtolower($activity->lingkup) === 'komisariat' && !$this->matchKomisariat($activity, $user)) {
-            throw new HttpResponseException(ResponseFail::failForbidden('Komisariat tidak sesuai'));
-        }
-        if ($activity->locked) {
-            throw new HttpResponseException(ResponseFail::failUnauthorized("Kegiatan sudah terkunci"));
-        }
+        Gate::authorize($action, [ActivityNote::class, ...$args]);
     }
 
     /**
@@ -106,10 +76,10 @@ class ActivityNoteController extends Controller
     #[QueryParameter('activity_id', description: 'id kegiatan.', type: 'int|string', default: '', example: 1, required: true)]
     public function index(Request $request)
     {
-        $user = $request->user();
         $activityId = $request->query('activity_id');
         $activity = $this->findActivity($activityId);
-        $this->accessRead($activity, $user);
+
+        $this->authorizePolicy('viewAny', $activity);
 
         $notes = ActivityNote::query()
             ->where('activity_id', $activity->id)
@@ -129,10 +99,11 @@ class ActivityNoteController extends Controller
      */
     public function store(Request $request)
     {
-        $user = $request->user();
         $validated = $request->validate(ActivityNote::rules());
         $activity = $this->findActivity($validated['activity_id']);
-        $this->accessWrite($activity, $user);
+
+        $this->authorizePolicy('create', $activity);
+
         try {
             $note = ActivityNote::create($validated);
             return ResponseSuccess::successCreated(['note' => $note]);
@@ -149,10 +120,10 @@ class ActivityNoteController extends Controller
     #[PathParameter('id', description: 'id catatan kegiatan.', type: 'int|string', default: '', example: 1, required: true)]
     public function show(string|int $id, Request $request)
     {
-        $user = $request->user();
         $note = $this->findNote($id);
         $activity = $this->findActivity($note->activity_id);
-        $this->accessRead($activity, $user);
+
+        $this->authorizePolicy('view', $activity);
 
         return ResponseSuccess::successFound([
             'note' => $note,
@@ -167,16 +138,16 @@ class ActivityNoteController extends Controller
      */
     public function update(Request $request, string|int $id)
     {
-        $user = $request->user();
         $note = $this->findNote($id);
         $activity = $this->findActivity($note->activity_id);
-        $this->accessWrite($activity, $user);
+
+        $this->authorizePolicy('update', $activity);
+
         try {
             $validated = $request->validate(ActivityNote::rules());
             $note->update($validated);
             return ResponseSuccess::successUpdated(['note' => $note]);
         } catch (Exception $e) {
-            Log::error('Failed to update note', ['note_id' => $id, 'error' => $e->getMessage()]);
             return ResponseFail::exception($e);
         }
     }
@@ -188,10 +159,11 @@ class ActivityNoteController extends Controller
      */
     public function destroy(string|int $id, Request $request)
     {
-        $user = $request->user();
         $note = $this->findNote($id);
         $activity = $this->findActivity($note->activity_id);
-        $this->accessWrite($activity, $user);
+
+        $this->authorizePolicy('delete', $activity);
+
         try {
             $note->delete();
             return ResponseSuccess::successDeleted();

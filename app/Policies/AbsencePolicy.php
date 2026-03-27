@@ -7,35 +7,20 @@ use App\Models\Bansus;
 use App\Models\Member;
 use App\Models\User;
 use App\Policies\ConstantTrait;
+use App\Policies\RoleTrait;
 use Illuminate\Auth\Access\Response;
 
 /**
  * Summary of AbsencePolicy
  *
- * @note Do not forget to REGISTER this policy in Model or Service
+ * Do not forget to REGISTER this policy in Model or Service
  * @see \App\Models\ActivityAbsence
  */
 class AbsencePolicy
 {
-    use ConstantTrait;
+    use ConstantTrait, RoleTrait;
     private const ERROR_DELETE_WILAYAH = 'Akses ditolak: hanya Admin yang dapat menghapus data absen pada lingkup Wilayah';
     private const ERROR_NOT_BANSUS = 'Akses ditolak: hanya anggota Bansus yang dapat melakukan absensi';
-
-    private function getLingkup(Activity $activity): string
-    {
-        return ucfirst(strtolower($activity->lingkup));
-    }
-
-    private function hasRole(Activity $activity, User $user): bool
-    {
-        $lingkup = $this->getLingkup($activity);
-        return $user->hasRole($this->roleMap[$lingkup]);
-    }
-
-    private function sameKomisariat(Activity $activity, User $user): bool
-    {
-        return strtolower($activity->komisariat) === strtolower($user->komisariat);
-    }
 
     public function view(User $user, Activity $activity): Response
     {

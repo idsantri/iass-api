@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use App\Policies\NotePolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
+
 /**
  * @property int $id
  * @property int $activity_id
  */
 
+#[UsePolicy(NotePolicy::class)]
 class ActivityNote extends Model
 {
     use HideFieldsTrait, UserByTrait;

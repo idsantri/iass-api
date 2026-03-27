@@ -20,7 +20,5 @@ trait ConstantTrait
     private const ERROR_ROLE_WILAYAH = 'Akses ditolak: peran tidak sesuai untuk lingkup Wilayah';
     private const ERROR_ROLE_KOMISARIAT = 'Akses ditolak: bukan peran Komisariat';
     private const ERROR_ROLE_BANSUS = 'Akses ditolak: bukan peran Bansus';
-    private const ERROR_NOT_BANSUS = 'Akses ditolak: hanya anggota Bansus yang dapat melakukan absensi';
     private const ERROR_UNKNOWN_SCOPE = 'Akses ditolak: lingkup kegiatan tidak dikenal';
-    private const ERROR_DELETE_WILAYAH = 'Akses ditolak: hanya Admin yang dapat menghapus data absen pada lingkup Wilayah';
 }

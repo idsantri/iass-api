@@ -18,6 +18,8 @@ use Illuminate\Auth\Access\Response;
 class AbsencePolicy
 {
     use ConstantTrait;
+    private const ERROR_DELETE_WILAYAH = 'Akses ditolak: hanya Admin yang dapat menghapus data absen pada lingkup Wilayah';
+    private const ERROR_NOT_BANSUS = 'Akses ditolak: hanya anggota Bansus yang dapat melakukan absensi';
 
     private function getLingkup(Activity $activity): string
     {

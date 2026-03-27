@@ -45,11 +45,12 @@ class ActivityAbsenceController extends Controller
     }
 
     /**
-     * Jembatan antara Laravel Gate dan ResponseFail bawaan sistem.
-     *
-     * NOTE: jangan pakai inspect, pada block try-catch
-     * block try-catch gunakan
-     * Gate::authorize('update', [ActivityAbsence::class, $activity, $member]);
+     * Summary of authorizePolicy
+     * 
+     * use without try-catch block
+     * @param string $action
+     * @param mixed[] $args
+     * @return void
      */
     private function authorizePolicy(string $action, mixed ...$args): void
     {
@@ -58,6 +59,19 @@ class ActivityAbsenceController extends Controller
         if ($response->denied()) {
             throw new HttpResponseException(ResponseFail::failForbidden($response->message()));
         }
+    }
+
+    /**
+     * Summary of tryAuthorizePolicy
+     * 
+     * use in try-catch block
+     * @param string $action
+     * @param mixed[] $args
+     * @return void
+     */
+    private function tryAuthorizePolicy(string $action, mixed ...$args)
+    {
+        Gate::authorize($action, [ActivityAbsence::class, ...$args]);
     }
 
     // --------------------------------------
@@ -260,8 +274,7 @@ class ActivityAbsenceController extends Controller
             $activity = $this->findActivity($absence->activity_id);
             $member = $this->findMember($absence->member_id);
 
-            // $this->authorizePolicy('update', $activity, $member);  // doesn't work in try-catch
-            Gate::authorize('update', [ActivityAbsence::class, $activity, $member]);
+            $this->tryAuthorizePolicy('update', $activity, $member);
 
             // validate if lingkup is bansus, only hadir can be updated, not batal hadir
             if ($this->getLingkup($activity) === 'Bansus' && !$validated['hadir']) {

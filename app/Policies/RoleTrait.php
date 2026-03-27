@@ -14,14 +14,21 @@ trait RoleTrait
         return ucfirst(strtolower($activity->lingkup));
     }
 
-    private function hasRole(Activity $activity, User $user): bool
+    private function checkLingkup($lingkup): bool
     {
-        $lingkup = $this->getLingkup($activity);
-        return $user->hasRole($this->roleMap[$lingkup]);
+        return \array_key_exists(ucfirst(strtolower($lingkup)), $this->roleMap);
     }
 
-    private function sameKomisariat(Activity $activity, User $user): bool
+    private function hasRole(User $user, string $lingkup): bool
     {
-        return strtolower($activity->komisariat) === strtolower($user->komisariat);
+        if (!$this->checkLingkup($lingkup)) {
+            return false;
+        }
+        return $user->hasRole($this->roleMap[ucfirst(strtolower($lingkup))]);
+    }
+
+    private function sameKomisariat(User $user, string $activityKomisariat): bool
+    {
+        return strtolower($activityKomisariat) === strtolower($user->komisariat);
     }
 }

@@ -9,76 +9,59 @@ use Dedoc\Scramble\Attributes\QueryParameter;
 use Exception;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class ActivityController extends Controller
 {
-    private string $lingkup;
 
-    public function __construct(Request $request)
+    /**
+     * Summary of authorizePolicy
+     * 
+     * use without try-catch block
+     * @param string $action
+     * @param mixed[] $args
+     * @return void
+     */
+    private function authorizePolicy(string $action, mixed ...$args): void
     {
-        $lingkup = $request->query('lingkup');
+        $response = Gate::inspect($action, [Activity::class, ...$args]);
 
-        if (blank($lingkup)) {
-            throw new HttpResponseException(ResponseFail::failValidation("Nilai 'lingkup' tidak boleh kosong."));
+        if ($response->denied()) {
+            throw new HttpResponseException(ResponseFail::failForbidden($response->message()));
         }
-
-        $normalized = ucfirst(strtolower($lingkup));
-
-        if (!\in_array($normalized, ['Komisariat', 'Wilayah', 'Bansus'])) {
-            throw new HttpResponseException(ResponseFail::failValidation("Nilai 'lingkup' tidak valid. Nilai yang diterima: Komisariat, Wilayah, Bansus."));
-        }
-
-        $this->lingkup = $normalized;
-        $request->merge(['lingkup' => $this->lingkup]);
     }
 
-    private function getQuery()
+    /**
+     * Summary of tryAuthorizePolicy
+     * 
+     * use in try-catch block
+     * @param string $action
+     * @param mixed[] $args
+     * @return void
+     */
+    private function tryAuthorizePolicy(string $action, mixed ...$args)
     {
-        return match ($this->lingkup) {
-            'Wilayah' => Activity::wilayah(),
-            'Komisariat' => Activity::komisariat(),
-            'Bansus' => Activity::bansus(),
+        Gate::authorize($action, [Activity::class, ...$args]);
+    }
+
+    private function getQuery($lingkup = null)
+    {
+        return match (strtolower($lingkup)) {
+            'wilayah' => Activity::wilayah(),
+            'komisariat' => Activity::komisariat(),
+            'bansus' => Activity::bansus(),
             default => throw new Exception("Lingkup tidak dikenali"),
         };
     }
 
-    private function komisariatRoute(): bool
-    {
-        return $this->lingkup === 'Komisariat';
-    }
-
-    private function bansusRoute(): bool
-    {
-        return $this->lingkup === 'Bansus';
-    }
-
     private function findActivity(string|int $id)
     {
-        $activity = $this->getQuery()->find($id);
-
+        $activity = Activity::find($id);
         if (!$activity) {
-            throw new Exception("Tidak ada kegiatan {$this->lingkup} ditemukan");
+            throw new HttpResponseException(ResponseFail::failNotFound("Tidak ada kegiatan ditemukan"));
         }
 
         return $activity;
-    }
-
-    private function belongsToKomisariatUser(Activity $activity, $user): bool
-    {
-        return strtolower($activity->komisariat) === strtolower($user->komisariat);
-    }
-
-    private function validateKomisariat(array $validated, $user, string $context = ''): void
-    {
-        if (!$this->komisariatRoute()) {
-            return;
-        }
-
-        $komisariat = $validated['komisariat'] ?? null;
-
-        if ($komisariat && strtolower($komisariat) !== strtolower($user->komisariat)) {
-            throw new Exception("Komisariat tidak sesuai" . ($context ? " $context" : ''));
-        }
     }
 
     /**
@@ -93,15 +76,9 @@ class ActivityController extends Controller
     #[QueryParameter('lingkup', description: 'Lingkup kegiatan.', type: 'string', default: 'wilayah', example: 'wilayah', required: true)]
     public function index(Request $request)
     {
-        $query = $this->getQuery()->where($request->query());
-
-        // Komisariat hanya bisa lihat milik sendiri
-        // if ($this->shouldCheckKomisariat()) {
-        //     $query->where('komisariat', $request->user()->komisariat);
-        // }
-
+        $lingkup = $request->query('lingkup');
+        $query = $this->getQuery($lingkup)->where($request->query());
         $activities = $query->orderBy('tgl_m', 'desc')->get();
-
         return ResponseSuccess::successFound(['activities' => $activities]);
     }
 
@@ -114,13 +91,14 @@ class ActivityController extends Controller
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
-    #[QueryParameter('lingkup', description: 'Lingkup kegiatan.', type: 'string', default: 'wilayah', example: 'wilayah', required: true)]
     public function store(Request $request)
     {
         try {
             $validated = $request->validate(Activity::rules());
+            $validated['lingkup'] = ucfirst(strtolower($validated['lingkup']));
+            $validated['komisariat'] = ucfirst(strtolower($validated['komisariat']));
 
-            $this->validateKomisariat($validated, $request->user());
+            $this->tryAuthorizePolicy('create', $validated);
 
             $activity = Activity::create($validated);
 
@@ -140,20 +118,11 @@ class ActivityController extends Controller
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
-    #[QueryParameter('lingkup', description: 'Lingkup kegiatan.', type: 'string', default: 'wilayah', example: 'wilayah', required: true)]
     public function show(string|int $id, Request $request)
     {
-        try {
-            $activity = $this->findActivity($id);
-
-            if ($this->komisariatRoute() && !$this->belongsToKomisariatUser($activity, $request->user())) {
-                return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
-            }
-
-            return ResponseSuccess::successFound(['activity' => $activity]);
-        } catch (Exception $e) {
-            return ResponseFail::exception($e);
-        }
+        $activity = $this->findActivity($id);
+        $this->authorizePolicy('view', $activity);
+        return ResponseSuccess::successFound(['activity' => $activity]);
     }
 
     /**
@@ -166,26 +135,20 @@ class ActivityController extends Controller
      * @param string|int $id
      * @return \Illuminate\Http\JsonResponse
      */
-    #[QueryParameter('lingkup', description: 'Lingkup kegiatan.', type: 'string', default: 'wilayah', example: 'wilayah', required: true)]
     public function update(Request $request, string|int $id)
     {
+        $activity = $this->findActivity($id);
         try {
-            $activity = $this->findActivity($id);
+            $validated = $request->validate(Activity::rules());
 
-            // Check komisariat asal
-            if ($this->komisariatRoute() && !$this->belongsToKomisariatUser($activity, $request->user())) {
-                return ResponseFail::failUnauthorized("Komisariat tidak sesuai #1");
-            }
-
-            $validated = $request->validate(Activity::rules($id));
-
-            // Check komisariat tujuan
-            $this->validateKomisariat($validated, $request->user(), '#2');
+            $this->tryAuthorizePolicy('update', $activity, $validated);
 
             $activity->update($validated);
 
             return ResponseSuccess::successUpdated(['activity' => $activity]);
         } catch (Exception $e) {
+            // throw $e;
+            // \Illuminate\Support\Facades\Log::error($e);
             return ResponseFail::exception($e);
         }
     }
@@ -200,18 +163,13 @@ class ActivityController extends Controller
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
-    #[QueryParameter('lingkup', description: 'Lingkup kegiatan.', type: 'string', default: 'wilayah', example: 'wilayah', required: true)]
     public function destroy(string|int $id, Request $request)
     {
+        $activity = $this->findActivity($id);
+        $this->authorizePolicy('delete', $activity);
+
         try {
-            $activity = $this->findActivity($id);
-
-            if ($this->komisariatRoute() && !$this->belongsToKomisariatUser($activity, $request->user())) {
-                return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
-            }
-
             $activity->delete();
-
             return ResponseSuccess::successDeleted();
         } catch (Exception $e) {
             return ResponseFail::exception($e);

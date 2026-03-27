@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Policies\ActivityPolicy;
 use App\Utils\DateHijri;
 use App\Utils\TahunAjaran;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -20,6 +22,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property boolean $locked
  */
 
+#[UsePolicy(ActivityPolicy::class)]
 class Activity extends Model
 {
     use HideFieldsTrait, UserByTrait;
@@ -80,14 +83,14 @@ class Activity extends Model
         return $query->where('lingkup', 'Bansus');
     }
 
-    public static function rules($id = null)
+    public static function rules()
     {
         return [
-            'tgl_h' => (!$id ? 'required' : 'sometimes|filled') . '|digits:8',
-            'tgl_m' => (!$id ? 'required' : 'sometimes|filled') . '|date',
-            'lingkup' => (!$id ? 'required' : 'sometimes|filled') . '|string',
-            'nama' => (!$id ? 'required' : 'sometimes|filled') . '|string',
-            'komisariat' => (!$id ? 'required' : 'sometimes|filled') . '|string',
+            'tgl_h' => 'required|digits:8',
+            'tgl_m' => 'required|date',
+            'lingkup' => 'required|string',
+            'nama' => 'required|string',
+            'komisariat' => 'required|string',
             'lokasi' => 'nullable|string',
             'locked' => 'nullable|boolean',
         ];

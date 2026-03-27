@@ -16,7 +16,7 @@ class CheckLingkupRole
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $lingkup = $request->query('lingkup');
+        $lingkup = $request->get('lingkup');
         $normalized = ucfirst(strtolower($lingkup ?? ''));
 
         $roleMap = [

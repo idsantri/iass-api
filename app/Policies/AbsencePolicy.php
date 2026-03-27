@@ -26,15 +26,15 @@ class AbsencePolicy
     {
         $lingkup = $this->getLingkup($activity);
 
-        if ($lingkup === 'Wilayah') {
+        if (strtolower($lingkup) === 'wilayah') {
             return Response::allow();
         }
 
-        if (!$this->hasRole($activity, $user)) {
+        if (!$this->hasRole($user, $lingkup)) {
             return Response::deny(self::ERROR_ROLE);
         }
 
-        if (!$this->sameKomisariat($activity, $user)) {
+        if (!$this->sameKomisariat($user, $activity->komisariat)) {
             return Response::deny(self::ERROR_KOMISARIAT);
         }
 
@@ -47,11 +47,11 @@ class AbsencePolicy
             return Response::deny(self::ERROR_LOCKED);
         }
 
-        if (!$this->hasRole($activity, $user)) {
+        if (!$this->hasRole($user, $this->getLingkup($activity))) {
             return Response::deny(self::ERROR_ROLE);
         }
 
-        if (strtolower($activity->lingkup) === 'komisariat' && !$this->sameKomisariat($activity, $user)) {
+        if (strtolower($activity->lingkup) === 'komisariat' && !$this->sameKomisariat($user, $activity->komisariat)) {
             return Response::deny(self::ERROR_KOMISARIAT);
         }
 
@@ -76,7 +76,7 @@ class AbsencePolicy
                 if (!$user->hasRole(self::ROLE_KOMISARIAT)) {
                     return Response::deny(self::ERROR_ROLE_KOMISARIAT);
                 }
-                if (!$this->sameKomisariat($activity, $user)) {
+                if (!$this->sameKomisariat($user, $activity->komisariat)) {
                     return Response::deny(self::ERROR_KOMISARIAT);
                 }
                 break;

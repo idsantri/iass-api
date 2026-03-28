@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Policies\CashFlowPolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 /**
@@ -13,6 +15,8 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $atas_nama
  * @property string $catatan
  */
+
+#[UsePolicy(CashFlowPolicy::class)]
 class CashFlow extends Model
 {
     use HideFieldsTrait, UserByTrait;

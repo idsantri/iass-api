@@ -14,12 +14,12 @@ trait ConstantTrait
     ];
 
     // Konstanta pesan error
-    private const ERROR_LOCKED = 'Akses ditolak: kegiatan ini sudah terkunci';
-    private const ERROR_ROLE = 'Akses ditolak: peran tidak sesuai dengan lingkup kegiatan';
+    private const ERROR_LOCKED = 'Akses ditolak: data ini sudah terkunci';
+    private const ERROR_ROLE = 'Akses ditolak: peran dan lingkup tidak sesuai';
     private const ERROR_KOMISARIAT = 'Akses ditolak: komisariat tidak sesuai';
     private const ERROR_ROLE_WILAYAH = 'Akses ditolak: peran tidak sesuai untuk lingkup Wilayah';
     private const ERROR_ROLE_KOMISARIAT = 'Akses ditolak: bukan peran Komisariat';
     private const ERROR_ROLE_BANSUS = 'Akses ditolak: bukan peran Bansus';
-    private const ERROR_UNKNOWN_SCOPE = 'Akses ditolak: lingkup kegiatan tidak dikenal';
+    private const ERROR_UNKNOWN_SCOPE = 'Akses ditolak: lingkup tidak dikenal';
     private const ERROR_DIFF_KOMISARIAT = 'Akses ditolak: komisariat tidak boleh berbeda';
 }

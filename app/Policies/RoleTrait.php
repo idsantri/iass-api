@@ -27,8 +27,8 @@ trait RoleTrait
         return $user->hasRole($this->roleMap[ucfirst(strtolower($lingkup))]);
     }
 
-    private function sameKomisariat(User $user, string $activityKomisariat): bool
+    private function sameKomisariat(User $user, string $komisariat): bool
     {
-        return strtolower($activityKomisariat) === strtolower($user->komisariat);
+        return strtolower($komisariat) === strtolower($user->komisariat);
     }
 }

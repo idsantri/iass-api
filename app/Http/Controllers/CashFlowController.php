@@ -7,40 +7,13 @@ use App\Http\Responses\ResponseSuccess;
 use App\Models\Account;
 use App\Models\CashFlow;
 use Dedoc\Scramble\Attributes\QueryParameter;
+use Exception;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
-use Exception;
+use Illuminate\Support\Facades\Gate;
 
 class CashFlowController extends Controller
 {
-    private string $rekening;
-    private Account|null $account;
-    private string $lingkup;
-    private bool $hasRole;
-
-    public function __construct(Request $request)
-    {
-        $user = $request->user();
-        $rekening = $request->get('rekening');
-        if (blank($rekening)) {
-            throw new HttpResponseException(ResponseFail::failValidation("Tentukan rekening."));
-        }
-        $this->rekening = $rekening;
-        $this->account = Account::where('slug', $rekening)->first();
-        if (!$this->account) {
-            throw new HttpResponseException(ResponseFail::failValidation("Rekening tidak ditemukan."));
-        }
-
-        $this->lingkup = ucfirst(strtolower($this->account->lingkup));
-
-        $roleMap = [
-            'Wilayah' => 'Pengurus Wilayah',
-            'Komisariat' => 'Pengurus Komisariat',
-            'Bansus' => 'Bansus',
-        ];
-        $this->hasRole = $user->hasRole($roleMap[$this->lingkup]);
-
-    }
 
     private function findCashFlow(string|int $id)
     {
@@ -49,10 +22,37 @@ class CashFlowController extends Controller
             throw new HttpResponseException(ResponseFail::failNotFound("Arus kas tidak ditemukan."));
         }
 
-        if ($cashFlow->rekening !== $this->account->slug) {
-            throw new HttpResponseException(ResponseFail::failForbidden("Arus kas tidak berada di rekening ini."));
-        }
         return $cashFlow;
+    }
+
+    /**
+     * Summary of authorizePolicy
+     * 
+     * use without try-catch block
+     * @param string $action
+     * @param mixed[] $args
+     * @return void
+     */
+    private function authorizePolicy(string $action, mixed ...$args): void
+    {
+        $response = Gate::inspect($action, [CashFlow::class, ...$args]);
+
+        if ($response->denied()) {
+            throw new HttpResponseException(ResponseFail::failForbidden($response->message()));
+        }
+    }
+
+    /**
+     * Summary of tryAuthorizePolicy
+     * 
+     * use in try-catch block
+     * @param string $action
+     * @param mixed[] $args
+     * @return void
+     */
+    private function tryAuthorizePolicy(string $action, mixed ...$args)
+    {
+        Gate::authorize($action, [CashFlow::class, ...$args]);
     }
 
     /**
@@ -63,10 +63,19 @@ class CashFlowController extends Controller
     #[QueryParameter('rekening', description: 'slug rekening.', type: 'string', default: '', example: 'xxxx', required: true)]
     public function index(Request $request)
     {
-        if (!$this->hasRole && $this->account->private) {
-            return ResponseFail::failForbidden("Bukan rekening publik");
+        $rekening = $request->query('rekening');
+        if (!$rekening) {
+            return ResponseFail::failValidation("Tentukan rekening.");
         }
-        $cash_flows = CashFlow::CashFlowSum()->where('rekening', $this->rekening)->orderBy('id')->get();
+
+        $account = Account::where('slug', $rekening)->first();
+        if (!$account) {
+            return ResponseFail::failNotFound("Rekening tidak ditemukan.");
+        }
+
+        $this->authorizePolicy('viewAny', $account);
+
+        $cash_flows = CashFlow::CashFlowSum()->where('rekening', $rekening)->orderBy('id')->get();
 
         return ResponseSuccess::successFound([
             'cash_flows' => $cash_flows
@@ -83,11 +92,11 @@ class CashFlowController extends Controller
      */
     public function store(Request $request)
     {
-        if (!$this->hasRole) {
-            return ResponseFail::failForbidden("Tidak memiliki akses ke rekening ini");
-        }
         try {
             $validated = $request->validate(CashFlow::rules());
+
+            $this->tryAuthorizePolicy('create', $validated['rekening']);
+
             $cashFlow = CashFlow::create($validated);
             return ResponseSuccess::successCreated(['cash_flow' => $cashFlow]);
         } catch (Exception $e) {
@@ -115,16 +124,19 @@ class CashFlowController extends Controller
      * @param string|int $id
      * @return \Illuminate\Http\JsonResponse
      */
-    #[QueryParameter('rekening', description: 'slug rekening.', type: 'string', default: '', example: 'xxxx', required: true)]
     public function update(Request $request, string|int $id)
     {
-        $cashFlow = $this->findCashFlow($id);
-        if (!$this->hasRole) {
-            return ResponseFail::failForbidden("Tidak memiliki akses ke rekening ini");
-        }
 
+        $cashFlow = $this->findCashFlow($id);
         try {
             $validated = $request->validate(CashFlow::rules());
+
+            if (strtolower($validated['rekening']) !== strtolower($cashFlow->rekening)) {
+                return ResponseFail::failValidation("Rekening tidak sesuai.");
+            }
+
+            $this->tryAuthorizePolicy('update', $cashFlow);
+
             $cashFlow->update($validated);
             return ResponseSuccess::successUpdated(['cash_flow' => $cashFlow]);
         } catch (Exception $e) {
@@ -141,13 +153,11 @@ class CashFlowController extends Controller
      * @param string|int $id
      * @return \Illuminate\Http\JsonResponse
      */
-    #[QueryParameter('rekening', description: 'slug rekening.', type: 'string', default: '', example: 'xxxx', required: true)]
-    public function destroy(Request $request, string|int $id)
+    public function destroy(string|int $id)
     {
         $cashFlow = $this->findCashFlow($id);
-        if (!$this->hasRole) {
-            return ResponseFail::failForbidden("Tidak memiliki akses ke rekening ini");
-        }
+
+        $this->authorizePolicy('delete', $cashFlow);
 
         try {
             $cashFlow->delete();

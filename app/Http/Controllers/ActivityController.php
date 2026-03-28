@@ -68,7 +68,6 @@ class ActivityController extends Controller
      * Index
      *
      * * Display a listing of the resource.
-     * * Query parameter [lingkup] (required) in ['wilayah', 'komisariat', 'bansus'].
      *
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
@@ -86,7 +85,6 @@ class ActivityController extends Controller
      * Store
      *
      * * Store a newly created resource in storage.
-     * * Query parameter [lingkup] (required) in ['wilayah', 'komisariat', 'bansus'].
      *
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
@@ -112,7 +110,6 @@ class ActivityController extends Controller
      * Show
      *
      * * Display the specified resource.
-     * * Query parameter [lingkup] (required) in ['wilayah', 'komisariat', 'bansus'].
      *
      * @param string|int $id
      * @param Request $request
@@ -129,7 +126,6 @@ class ActivityController extends Controller
      * Update
      *
      * * Update the specified resource in storage.
-     * * Query parameter [lingkup] (required) in ['wilayah', 'komisariat', 'bansus'].
      *
      * @param Request $request
      * @param string|int $id
@@ -157,7 +153,6 @@ class ActivityController extends Controller
      * Destroy
      *
      * * Remove the specified resource from storage.
-     * * Query parameter [lingkup] (required) in ['wilayah', 'komisariat', 'bansus'].
      *
      * @param string|int $id
      * @param Request $request

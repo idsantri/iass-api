@@ -74,10 +74,6 @@ class ActivityAbsenceController extends Controller
         Gate::authorize($action, [ActivityAbsence::class, ...$args]);
     }
 
-    // --------------------------------------
-    // CRUD functions/ public endpoints
-    // --------------------------------------
-
     /**
      * Index
      *

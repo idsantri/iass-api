@@ -45,10 +45,6 @@ class CashFlowPolicy
             return Response::deny(self::ERROR_ACCOUNT_NOT_FOUND);
         }
 
-        if ($account->slug !== $rekening) {
-            return Response::deny(self::ERROR_DIFF_ACCOUNT);
-        }
-
         if (!$this->hasRole($user, $account->lingkup)) {
             return Response::deny(self::ERROR_ROLE);
         }

@@ -7,6 +7,11 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Summary of CheckLingkupRole
+ * 
+ * @deprecated use Policy instead
+ */
 class CheckLingkupRole
 {
     /**

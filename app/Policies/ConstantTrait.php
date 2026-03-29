@@ -22,4 +22,5 @@ trait ConstantTrait
     private const ERROR_ROLE_BANSUS = 'Akses ditolak: bukan peran Bansus';
     private const ERROR_UNKNOWN_SCOPE = 'Akses ditolak: lingkup tidak dikenal';
     private const ERROR_DIFF_KOMISARIAT = 'Akses ditolak: komisariat tidak boleh berbeda';
+    private const ERROR_DIFF_SCOPE = 'Akses ditolak: lingkup tidak boleh berbeda';
 }

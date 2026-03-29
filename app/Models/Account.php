@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Policies\AccountPolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -14,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property boolean $active
  */
 
+#[UsePolicy(AccountPolicy::class)]
 class Account extends Model
 {
     use HideFieldsTrait, UserByTrait;
@@ -63,7 +66,7 @@ class Account extends Model
     public static function rules()
     {
         return [
-            // 'lingkup' => 'required|string',
+            'lingkup' => 'required|string',
             'nama' => 'required|string',
             'komisariat' => 'nullable|string',
             'private' => 'nullable|boolean',

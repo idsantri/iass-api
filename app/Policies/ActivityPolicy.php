@@ -67,12 +67,16 @@ class ActivityPolicy
      */
     public function update(User $user, Activity $activity, array $newData): Response
     {
-        if (!$this->hasRole($user, $activity->lingkup)) {
-            return Response::deny(self::ERROR_ROLE);
-        }
-
         if (!$this->checkLingkup($newData['lingkup'])) {
             return Response::deny(self::ERROR_UNKNOWN_SCOPE);
+        }
+
+        if (strtolower($activity->lingkup) !== strtolower($newData['lingkup'])) {
+            return Response::deny(self::ERROR_DIFF_SCOPE);
+        }
+
+        if (!$this->hasRole($user, $activity->lingkup)) {
+            return Response::deny(self::ERROR_ROLE);
         }
 
         if (strtolower($activity->lingkup) === 'komisariat') {
@@ -95,12 +99,12 @@ class ActivityPolicy
             return Response::deny(self::ERROR_ROLE);
         }
 
-
         if (strtolower($activity->lingkup) === 'komisariat') {
             if (!$this->sameKomisariat($user, $activity->komisariat)) {
                 return Response::deny(self::ERROR_KOMISARIAT);
             }
         }
+
         return Response::allow();
     }
 

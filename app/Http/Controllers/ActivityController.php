@@ -44,7 +44,7 @@ class ActivityController extends Controller
         Gate::authorize($action, [Activity::class, ...$args]);
     }
 
-    private function getQuery($lingkup = null)
+    private function getQuery(string $lingkup)
     {
         return match (strtolower($lingkup)) {
             'wilayah' => Activity::wilayah(),

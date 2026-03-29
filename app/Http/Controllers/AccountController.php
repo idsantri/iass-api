@@ -9,77 +9,57 @@ use Dedoc\Scramble\Attributes\QueryParameter;
 use Exception;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class AccountController extends Controller
 {
-    private string $lingkup;
-
-
-    public function __construct(Request $request)
+    /**
+     * Summary of authorizePolicy
+     * 
+     * use without try-catch block
+     * @param string $action
+     * @param mixed[] $args
+     * @return void
+     */
+    private function authorizePolicy(string $action, mixed ...$args): void
     {
-        $lingkup = $request->query('lingkup');
+        $response = Gate::inspect($action, [Account::class, ...$args]);
 
-        if (blank($lingkup)) {
-            throw new HttpResponseException(ResponseFail::failValidation("Nilai 'lingkup' tidak boleh kosong."));
+        if ($response->denied()) {
+            throw new HttpResponseException(ResponseFail::failForbidden($response->message()));
         }
-
-        $normalized = ucfirst(strtolower($lingkup));
-
-        if (!\in_array($normalized, ['Komisariat', 'Wilayah', 'Bansus'])) {
-            throw new HttpResponseException(ResponseFail::failValidation("Nilai 'lingkup' tidak valid. Nilai yang diterima: Komisariat, Wilayah, Bansus."));
-        }
-
-        $this->lingkup = $normalized;
-        $request->merge(['lingkup' => $this->lingkup]);
     }
 
-    private function getQuery()
+    /**
+     * Summary of tryAuthorizePolicy
+     * 
+     * use in try-catch block
+     * @param string $action
+     * @param mixed[] $args
+     * @return void
+     */
+    private function tryAuthorizePolicy(string $action, mixed ...$args)
     {
-        return match ($this->lingkup) {
-            'Wilayah' => Account::wilayah(),
-            'Komisariat' => Account::komisariat(),
-            'Bansus' => Account::bansus(),
+        Gate::authorize($action, [Account::class, ...$args]);
+    }
+
+    private function getQuery(string $lingkup)
+    {
+        return match (strtolower($lingkup)) {
+            'wilayah' => Account::wilayah(),
+            'komisariat' => Account::komisariat(),
+            'bansus' => Account::bansus(),
             default => throw new Exception("Lingkup tidak dikenali"),
         };
     }
 
-    private function komisariatRoute(): bool
-    {
-        return $this->lingkup === 'Komisariat';
-    }
-
-    private function bansusRoute(): bool
-    {
-        return $this->lingkup === 'Bansus';
-    }
-
     private function findAccount(string|int $id)
     {
-        $account = $this->getQuery()->find($id);
-
+        $account = Account::find($id);
         if (!$account) {
-            throw new Exception("Tidak ada rekening {$this->lingkup} ditemukan");
+            throw new HttpResponseException(ResponseFail::failNotFound("Rekening tidak ditemukan"));
         }
-
         return $account;
-    }
-
-    private function belongsToKomisariatUser(Account $account, $user): bool
-    {
-        return strtolower($account->komisariat) === strtolower($user->komisariat);
-    }
-
-    private function validateKomisariat(array $validated, $user, string $context = ''): void
-    {
-        if (!$this->komisariatRoute()) {
-            return;
-        }
-
-        $komisariat = $validated['komisariat'] ?? null;
-
-        if ($komisariat && strtolower($komisariat) !== strtolower($user->komisariat)) {
-            throw new Exception("Komisariat tidak sesuai" . ($context ? " $context" : ''));
-        }
     }
 
     /**
@@ -94,12 +74,9 @@ class AccountController extends Controller
     #[QueryParameter('lingkup', description: 'Lingkup rekening.', type: 'string', default: 'wilayah', example: 'wilayah', required: true)]
     public function index(Request $request)
     {
-        $query = $this->getQuery()->where($request->query());
+        $lingkup = $request->query('lingkup');
+        $query = $this->getQuery($lingkup)->where($request->query());
 
-        // Komisariat hanya bisa lihat milik sendiri
-        // if ($this->komisariatRoute()) {
-        //     $query->where('komisariat', $request->user()->komisariat);
-        // }
         $accounts = $query->orderBy('id', 'desc')->get();
         return ResponseSuccess::successFound(['accounts' => $accounts]);
     }
@@ -108,22 +85,18 @@ class AccountController extends Controller
      * Store
      *
      * * Store a newly created resource in storage.
-     * * Query parameter [lingkup] (required) in ['wilayah', 'komisariat', 'bansus'].
      *
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
-    #[QueryParameter('lingkup', description: 'Lingkup rekening.', type: 'string', default: 'wilayah', example: 'wilayah', required: true)]
     public function store(Request $request)
     {
         try {
             $validated = $request->validate(Account::rules());
-            $validated['lingkup'] = $this->lingkup;
+            $validated['lingkup'] = ucfirst(strtolower($validated['lingkup']));
+            $validated['komisariat'] = ucfirst(strtolower($validated['komisariat'] ?? ''));
 
-            $this->validateKomisariat($validated, $request->user());
-            if (!$this->komisariatRoute()) {
-                unset($validated['komisariat']);
-            }
+            $this->tryAuthorizePolicy('create', $validated);
 
             $account = Account::create($validated);
             $account->refresh();
@@ -138,57 +111,34 @@ class AccountController extends Controller
      * Show
      *
      * * Display the specified resource.
-     * * Query parameter [lingkup] (required) in ['wilayah', 'komisariat', 'bansus'].
      *
      * @param string|int $id
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
-    #[QueryParameter('lingkup', description: 'Lingkup rekening.', type: 'string', default: 'wilayah', example: 'wilayah', required: true)]
     public function show(string|int $id, Request $request)
     {
         return ResponseFail::failMethodNotAllowed();
-        // try {
-        //     $account = $this->findAccount($id);
-
-        //     if ($this->komisariatRoute() && !$this->belongsToKomisariatUser($account, $request->user())) {
-        //         return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
-        //     }
-
-        //     return ResponseSuccess::successFound(['account' => $account]);
-        // } catch (Exception $e) {
-        //     return ResponseFail::exception($e);
-        // }
     }
 
     /**
      * Update
      *
      * * Update the specified resource in storage.
-     * * Query parameter [lingkup] (required) in ['wilayah', 'komisariat', 'bansus'].
      *
      * @param Request $request
      * @param string|int $id
      * @return \Illuminate\Http\JsonResponse
      */
-    #[QueryParameter('lingkup', description: 'Lingkup rekening.', type: 'string', default: 'wilayah', example: 'wilayah', required: true)]
     public function update(Request $request, string|int $id)
     {
+        $account = $this->findAccount($id);
         try {
-            $account = $this->findAccount($id);
-
-            // Check komisariat asal
-            if ($this->komisariatRoute() && !$this->belongsToKomisariatUser($account, $request->user())) {
-                return ResponseFail::failUnauthorized("Komisariat tidak sesuai #1");
-            }
-
             $validated = $request->validate(Account::rules());
 
-            // Check komisariat tujuan
-            $this->validateKomisariat($validated, $request->user(), '#2');
+            $this->tryAuthorizePolicy('update', $account, $validated);
 
             $account->update($validated);
-
             return ResponseSuccess::successUpdated(['account' => $account]);
         } catch (Exception $e) {
             return ResponseFail::exception($e);
@@ -199,24 +149,17 @@ class AccountController extends Controller
      * Destroy
      *
      * * Remove the specified resource from storage.
-     * * Query parameter [lingkup] (required) in ['wilayah', 'komisariat', 'bansus'].
      *
      * @param string|int $id
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
-    #[QueryParameter('lingkup', description: 'Lingkup rekening.', type: 'string', default: 'wilayah', example: 'wilayah', required: true)]
     public function destroy(string|int $id, Request $request)
     {
+        $account = $this->findAccount($id);
+        $this->authorizePolicy('delete', $account);
         try {
-            $account = $this->findAccount($id);
-
-            if ($this->komisariatRoute() && !$this->belongsToKomisariatUser($account, $request->user())) {
-                return ResponseFail::failUnauthorized("Komisariat tidak sesuai");
-            }
-
             $account->delete();
-
             return ResponseSuccess::successDeleted();
         } catch (Exception $e) {
             return ResponseFail::exception($e);

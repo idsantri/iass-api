@@ -14,7 +14,6 @@ class CashFlowPolicy
     use RoleTrait, ConstantTrait;
     private const ERROR_PRIVATE_ACCOUNT = 'Akses ditolak: bukan rekening publik';
     private const ERROR_ACCOUNT_NOT_FOUND = 'Akses ditolak: rekening tidak ditemukan';
-    private const ERROR_DIFF_ACCOUNT = 'Akses ditolak: Arus kas tidak berada di rekening ini!';
 
     /**
      * Determine whether the user can view any models.

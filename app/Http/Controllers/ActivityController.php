@@ -76,6 +76,9 @@ class ActivityController extends Controller
     public function index(Request $request)
     {
         $lingkup = $request->query('lingkup');
+        if (!$lingkup) {
+            return ResponseFail::failValidation("Query parameter 'lingkup' diperlukan");
+        }
         $query = $this->getQuery($lingkup)->where($request->query());
         $activities = $query->orderBy('tgl_m', 'desc')->get();
         return ResponseSuccess::successFound(['activities' => $activities]);

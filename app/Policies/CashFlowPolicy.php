@@ -20,8 +20,13 @@ class CashFlowPolicy
      */
     public function viewAny(User $user, Account $account): Response
     {
-        if (!$this->hasRole($user, $account->lingkup) && $account->private) {
-            return Response::deny(self::ERROR_PRIVATE_ACCOUNT);
+        if ($account->private) {
+            if (!$this->hasRole($user, $account->lingkup)) {
+                return Response::deny(self::ERROR_PRIVATE_ACCOUNT);
+            }
+            if (strtolower($account->lingkup) === 'komisariat' && !$this->sameKomisariat($user, $account->komisariat)) {
+                return Response::deny(self::ERROR_PRIVATE_ACCOUNT);
+            }
         }
         return Response::allow();
     }

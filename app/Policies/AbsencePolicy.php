@@ -26,8 +26,8 @@ class AbsencePolicy
     {
         $lingkup = $this->getLingkup($activity);
 
-        if (strtolower($lingkup) === 'wilayah' || (strtolower($lingkup) === 'bansus') {
-            return Response::allow();
+        if (strtolower($lingkup) === 'wilayah' || strtolower($lingkup) === 'bansus') {
+           return Response::allow();
         }
 
         if (!$this->hasRole($user, $lingkup)) {

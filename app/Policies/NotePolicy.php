@@ -11,7 +11,7 @@ use Illuminate\Auth\Access\Response;
 
 /**
  * Summary of NotePolicy
- * 
+ *
  * Do not forget to REGISTER this policy in Model or Service
  * @see \App\Models\ActivityNote
  */
@@ -26,7 +26,7 @@ class NotePolicy
     {
         $lingkup = $this->getLingkup($activity);
 
-        if ($lingkup === 'Wilayah') {
+        if (strtolower($lingkup) === 'wilayah' || strtolower($lingkup) === 'bansus') {
             return Response::allow();
         }
 

@@ -5,9 +5,13 @@ meta {
 }
 
 get {
-  url: {{url_base}}/komisariat/absences/activities/3/summaries
+  url: {{url_base}}/absences/summaries?activity_id=6
   body: none
   auth: bearer
+}
+
+params:query {
+  activity_id: 6
 }
 
 auth:bearer {
